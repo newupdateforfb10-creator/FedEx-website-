@@ -14,7 +14,10 @@ import { AdminDashboard } from './components/admin/AdminDashboard';
 import { ShipmentList } from './components/admin/ShipmentList';
 import { CreateShipment } from './components/admin/CreateShipment';
 import { ShipmentDetail } from './components/admin/ShipmentDetail';
+import { CustomerManagement } from './components/admin/CustomerManagement';
+import { AdminSupportChat } from './components/admin/AdminSupportChat';
 import { AdminSettings } from './components/admin/AdminSettings';
+import { LiveChatWidget } from './components/customer/LiveChatWidget';
 import { Shipment } from './types';
 import {
   subscribeToAllShipments,
@@ -22,16 +25,17 @@ import {
 } from './services/shipmentService';
 
 function MainAppContent() {
-  const { isAdmin, logoutAdmin } = useAuth();
+  const { isAdmin } = useAuth();
 
   // Current URL path simulation or real browser history
   const [currentPath, setCurrentPath] = useState<string>(() => {
     return window.location.pathname || '/';
   });
 
-  // Admin sub-tab state: 'dashboard' | 'shipments' | 'create' | 'detail' | 'updates' | 'settings'
+  // Admin sub-tab state: 'dashboard' | 'shipments' | 'create' | 'detail' | 'customers' | 'chat' | 'updates' | 'settings'
   const [adminTab, setAdminTab] = useState<string>('dashboard');
   const [selectedShipmentId, setSelectedShipmentId] = useState<string | null>(null);
+  const [selectedChatId, setSelectedChatId] = useState<string | null>(null);
 
   // Customer tracking query state
   const [customerTrackingNum, setCustomerTrackingNum] = useState<string>('');
@@ -141,6 +145,10 @@ function MainAppContent() {
                   ? 'Create Shipment'
                   : adminTab === 'shipments'
                   ? 'Shipment Management Directory'
+                  : adminTab === 'customers'
+                  ? 'Customer Directory & Accounts'
+                  : adminTab === 'chat'
+                  ? 'Live Customer Support Chat'
                   : adminTab === 'settings'
                   ? 'Admin Settings & Seeder'
                   : 'Dashboard Overview'}
@@ -217,6 +225,21 @@ function MainAppContent() {
               />
             )}
 
+            {adminTab === 'customers' && (
+              <CustomerManagement
+                shipments={shipments}
+                onOpenCustomerChat={(chatId) => {
+                  setSelectedChatId(chatId);
+                  setAdminTab('chat');
+                  navigateTo('/admin/chat');
+                }}
+              />
+            )}
+
+            {adminTab === 'chat' && (
+              <AdminSupportChat initialChatId={selectedChatId} />
+            )}
+
             {(adminTab === 'settings' || adminTab === 'updates') && (
               <AdminSettings
                 onRefreshData={() => {
@@ -232,7 +255,7 @@ function MainAppContent() {
 
   // Default View: Customer Tracking Panel
   return (
-    <div className="min-h-screen bg-[#050505] text-neutral-200 flex flex-col justify-between font-sans">
+    <div className="min-h-screen bg-[#050505] text-neutral-200 flex flex-col justify-between font-sans relative">
       <div>
         <Header
           currentPath={currentPath}
@@ -252,6 +275,9 @@ function MainAppContent() {
         onGoHome={() => navigateTo('/')}
         onGoToAdmin={() => navigateTo('/FedEx-Admin')}
       />
+
+      {/* Floating Live Chat Support Widget for Customers */}
+      <LiveChatWidget />
     </div>
   );
 }

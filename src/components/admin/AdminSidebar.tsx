@@ -11,7 +11,9 @@ import {
   X,
   ShieldCheck,
   ChevronRight,
-  Truck
+  Truck,
+  Users,
+  Headphones
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 
@@ -33,6 +35,8 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
     { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
     { id: 'shipments', label: 'All Shipments', icon: Boxes },
     { id: 'create', label: 'Create Shipment', icon: PackagePlus },
+    { id: 'customers', label: 'Customer Accounts', icon: Users },
+    { id: 'chat', label: 'Live Support Chat', icon: Headphones },
     { id: 'updates', label: 'Live Updates', icon: RefreshCw },
     { id: 'settings', label: 'Settings & Seeds', icon: Settings }
   ];

@@ -59,6 +59,40 @@ export interface AdminUser {
   isAdmin: boolean;
 }
 
+export interface CustomerProfile {
+  uid: string;
+  fullName: string;
+  email: string;
+  phone?: string;
+  company?: string;
+  address?: string;
+  role: 'customer' | 'admin';
+  status: 'Active' | 'VIP' | 'Suspended';
+  createdAt: string;
+  notes?: string;
+  trackingNumbers?: string[];
+}
+
+export interface ChatMessage {
+  id: string;
+  sender: 'customer' | 'admin';
+  senderName: string;
+  text: string;
+  timestamp: string;
+}
+
+export interface SupportChatSession {
+  chatId: string;
+  userId: string;
+  userName: string;
+  userEmail: string;
+  lastMessage: string;
+  lastMessageTime: string;
+  unreadAdmin: boolean;
+  unreadCustomer: boolean;
+  status: 'open' | 'resolved' | 'pending';
+}
+
 export interface DashboardStats {
   totalShipments: number;
   inTransit: number;

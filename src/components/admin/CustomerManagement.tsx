@@ -1,0 +1,587 @@
+import React, { useState, useEffect } from 'react';
+import {
+  Users,
+  Search,
+  Plus,
+  ShieldCheck,
+  Building,
+  Mail,
+  Phone,
+  MapPin,
+  Calendar,
+  MessageSquare,
+  Edit2,
+  CheckCircle,
+  AlertTriangle,
+  Award,
+  ChevronRight,
+  X,
+  Package,
+  Save,
+  UserPlus
+} from 'lucide-react';
+import { CustomerProfile, Shipment } from '../../types';
+import {
+  subscribeToCustomers,
+  updateCustomerStatus,
+  updateCustomerNotes,
+  saveCustomerProfile,
+  seedCustomersIfEmpty
+} from '../../services/userService';
+
+interface CustomerManagementProps {
+  shipments: Shipment[];
+  onOpenCustomerChat?: (chatId: string) => void;
+}
+
+export const CustomerManagement: React.FC<CustomerManagementProps> = ({
+  shipments,
+  onOpenCustomerChat
+}) => {
+  const [customers, setCustomers] = useState<CustomerProfile[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [searchTerm, setSearchTerm] = useState('');
+  const [statusFilter, setStatusFilter] = useState<'All' | 'Active' | 'VIP' | 'Suspended'>('All');
+
+  // Selected Customer detail modal
+  const [selectedCustomer, setSelectedCustomer] = useState<CustomerProfile | null>(null);
+  const [editingNotes, setEditingNotes] = useState('');
+  const [savingNotes, setSavingNotes] = useState(false);
+
+  // New Customer modal
+  const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+  const [newFullName, setNewFullName] = useState('');
+  const [newEmail, setNewEmail] = useState('');
+  const [newPhone, setNewPhone] = useState('');
+  const [newCompany, setNewCompany] = useState('');
+  const [newAddress, setNewAddress] = useState('');
+  const [newStatus, setNewStatus] = useState<'Active' | 'VIP'>('Active');
+  const [creatingCustomer, setCreatingCustomer] = useState(false);
+
+  useEffect(() => {
+    seedCustomersIfEmpty();
+
+    const unsub = subscribeToCustomers(
+      (list) => {
+        setCustomers(list);
+        setLoading(false);
+      },
+      (err) => {
+        console.error('Error fetching customers:', err);
+        setLoading(false);
+      }
+    );
+
+    return () => unsub();
+  }, []);
+
+  // Filter customers
+  const filteredCustomers = customers.filter((cust) => {
+    const matchesSearch =
+      cust.fullName.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      cust.email.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (cust.company && cust.company.toLowerCase().includes(searchTerm.toLowerCase())) ||
+      (cust.phone && cust.phone.includes(searchTerm));
+
+    const matchesStatus = statusFilter === 'All' || cust.status === statusFilter;
+
+    return matchesSearch && matchesStatus;
+  });
+
+  const handleStatusChange = async (uid: string, newStatus: 'Active' | 'VIP' | 'Suspended') => {
+    try {
+      await updateCustomerStatus(uid, newStatus);
+      if (selectedCustomer && selectedCustomer.uid === uid) {
+        setSelectedCustomer({ ...selectedCustomer, status: newStatus });
+      }
+    } catch (err) {
+      console.error('Failed to update customer status:', err);
+    }
+  };
+
+  const handleSaveNotes = async () => {
+    if (!selectedCustomer) return;
+    setSavingNotes(true);
+    try {
+      await updateCustomerNotes(selectedCustomer.uid, editingNotes);
+      setSelectedCustomer({ ...selectedCustomer, notes: editingNotes });
+    } catch (err) {
+      console.error('Failed to update customer notes:', err);
+    } finally {
+      setSavingNotes(false);
+    }
+  };
+
+  const handleCreateCustomer = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newFullName.trim() || !newEmail.trim()) return;
+
+    setCreatingCustomer(true);
+    try {
+      const generatedUid = `cust_${Date.now()}`;
+      await saveCustomerProfile(generatedUid, {
+        fullName: newFullName.trim(),
+        email: newEmail.trim(),
+        phone: newPhone.trim(),
+        company: newCompany.trim(),
+        address: newAddress.trim(),
+        status: newStatus
+      });
+
+      // Reset form
+      setNewFullName('');
+      setNewEmail('');
+      setNewPhone('');
+      setNewCompany('');
+      setNewAddress('');
+      setIsAddModalOpen(false);
+    } catch (err) {
+      console.error('Failed to add customer:', err);
+    } finally {
+      setCreatingCustomer(false);
+    }
+  };
+
+  // Stats calculation
+  const totalCount = customers.length;
+  const activeCount = customers.filter((c) => c.status === 'Active').length;
+  const vipCount = customers.filter((c) => c.status === 'VIP').length;
+  const suspendedCount = customers.filter((c) => c.status === 'Suspended').length;
+
+  return (
+    <div className="space-y-6 font-sans">
+      {/* Top Banner & Title */}
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <h2 className="text-xl font-bold text-white flex items-center gap-2">
+            <Users className="w-6 h-6 text-[#FF6600]" />
+            <span>Customer Directory & Account Management</span>
+          </h2>
+          <p className="text-xs text-neutral-400 mt-1">
+            Manage registered corporate accounts, individual shippers, verification statuses, and direct communications.
+          </p>
+        </div>
+
+        <button
+          onClick={() => setIsAddModalOpen(true)}
+          className="px-4 py-2 bg-[#FF6600] hover:bg-[#E05500] text-white text-xs font-bold rounded-xl transition-all shadow-lg flex items-center gap-2 cursor-pointer self-start md:self-auto"
+        >
+          <Plus className="w-4 h-4" />
+          <span>Add New Customer</span>
+        </button>
+      </div>
+
+      {/* Metrics Summary Bar */}
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <div className="bg-[#0A0A0A] border border-white/10 rounded-2xl p-4 flex items-center gap-3">
+          <div className="w-10 h-10 rounded-xl bg-purple-500/10 border border-purple-500/20 flex items-center justify-center text-purple-400">
+            <Users className="w-5 h-5" />
+          </div>
+          <div>
+            <div className="text-2xl font-bold text-white">{totalCount}</div>
+            <div className="text-[11px] text-neutral-400 font-medium">Total Registered</div>
+          </div>
+        </div>
+
+        <div className="bg-[#0A0A0A] border border-white/10 rounded-2xl p-4 flex items-center gap-3">
+          <div className="w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400">
+            <CheckCircle className="w-5 h-5" />
+          </div>
+          <div>
+            <div className="text-2xl font-bold text-white">{activeCount}</div>
+            <div className="text-[11px] text-neutral-400 font-medium">Active Accounts</div>
+          </div>
+        </div>
+
+        <div className="bg-[#0A0A0A] border border-white/10 rounded-2xl p-4 flex items-center gap-3">
+          <div className="w-10 h-10 rounded-xl bg-[#FF6600]/10 border border-[#FF6600]/20 flex items-center justify-center text-[#FF6600]">
+            <Award className="w-5 h-5" />
+          </div>
+          <div>
+            <div className="text-2xl font-bold text-white">{vipCount}</div>
+            <div className="text-[11px] text-neutral-400 font-medium">VIP Corporate</div>
+          </div>
+        </div>
+
+        <div className="bg-[#0A0A0A] border border-white/10 rounded-2xl p-4 flex items-center gap-3">
+          <div className="w-10 h-10 rounded-xl bg-red-500/10 border border-red-500/20 flex items-center justify-center text-red-400">
+            <AlertTriangle className="w-5 h-5" />
+          </div>
+          <div>
+            <div className="text-2xl font-bold text-white">{suspendedCount}</div>
+            <div className="text-[11px] text-neutral-400 font-medium">Flagged / Suspended</div>
+          </div>
+        </div>
+      </div>
+
+      {/* Filter and Search Bar */}
+      <div className="bg-[#0A0A0A] border border-white/10 rounded-2xl p-4 flex flex-col md:flex-row items-center justify-between gap-4">
+        <div className="relative w-full md:w-96">
+          <Search className="w-4 h-4 absolute left-3 top-3 text-neutral-500" />
+          <input
+            type="text"
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            placeholder="Search by name, email, phone, or company..."
+            className="w-full bg-[#121212] text-white placeholder-neutral-500 rounded-xl pl-9 pr-4 py-2.5 text-xs border border-white/10 focus:border-[#FF6600] focus:ring-1 focus:ring-[#FF6600] focus:outline-none"
+          />
+        </div>
+
+        <div className="flex items-center gap-2 w-full md:w-auto overflow-x-auto">
+          {(['All', 'Active', 'VIP', 'Suspended'] as const).map((st) => (
+            <button
+              key={st}
+              onClick={() => setStatusFilter(st)}
+              className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+                statusFilter === st
+                  ? 'bg-[#FF6600] text-white shadow-md'
+                  : 'bg-white/5 text-neutral-400 hover:text-white hover:bg-white/10'
+              }`}
+            >
+              {st}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Customer Directory Table */}
+      <div className="bg-[#0A0A0A] border border-white/10 rounded-2xl overflow-hidden shadow-xl">
+        <div className="overflow-x-auto">
+          <table className="w-full text-left text-xs text-neutral-300">
+            <thead className="bg-[#121212] text-neutral-400 border-b border-white/10 uppercase font-mono text-[10px] tracking-wider">
+              <tr>
+                <th className="p-4">Customer Name & Email</th>
+                <th className="p-4">Company / Address</th>
+                <th className="p-4">Phone Number</th>
+                <th className="p-4">Account Status</th>
+                <th className="p-4">Joined Date</th>
+                <th className="p-4 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-white/5">
+              {loading ? (
+                <tr>
+                  <td colSpan={6} className="p-8 text-center text-neutral-500">
+                    <div className="inline-block w-6 h-6 border-2 border-[#FF6600] border-t-transparent rounded-full animate-spin mb-2" />
+                    <div>Loading customer directory...</div>
+                  </td>
+                </tr>
+              ) : filteredCustomers.length === 0 ? (
+                <tr>
+                  <td colSpan={6} className="p-8 text-center text-neutral-500">
+                    No matching customer accounts found.
+                  </td>
+                </tr>
+              ) : (
+                filteredCustomers.map((cust) => (
+                  <tr key={cust.uid} className="hover:bg-white/[0.02] transition-colors">
+                    <td className="p-4">
+                      <div className="flex items-center gap-3">
+                        <div className="w-9 h-9 rounded-full bg-[#4D148C]/30 border border-[#4D148C]/50 flex items-center justify-center font-bold text-[#FF6600]">
+                          {cust.fullName.charAt(0).toUpperCase()}
+                        </div>
+                        <div>
+                          <div className="font-semibold text-white">{cust.fullName}</div>
+                          <div className="text-[11px] text-neutral-400">{cust.email}</div>
+                        </div>
+                      </div>
+                    </td>
+
+                    <td className="p-4">
+                      <div className="font-medium text-neutral-200">{cust.company || '—'}</div>
+                      <div className="text-[11px] text-neutral-500 truncate max-w-[200px]">
+                        {cust.address || 'No primary address'}
+                      </div>
+                    </td>
+
+                    <td className="p-4 font-mono text-neutral-300">
+                      {cust.phone || '—'}
+                    </td>
+
+                    <td className="p-4">
+                      <span
+                        className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[10px] font-bold border ${
+                          cust.status === 'VIP'
+                            ? 'bg-[#FF6600]/20 text-[#FF6600] border-[#FF6600]/40'
+                            : cust.status === 'Active'
+                            ? 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30'
+                            : 'bg-red-500/20 text-red-400 border-red-500/30'
+                        }`}
+                      >
+                        {cust.status === 'VIP' && <Award className="w-3 h-3" />}
+                        {cust.status === 'Active' && <CheckCircle className="w-3 h-3" />}
+                        {cust.status === 'Suspended' && <AlertTriangle className="w-3 h-3" />}
+                        {cust.status}
+                      </span>
+                    </td>
+
+                    <td className="p-4 text-neutral-400 text-[11px]">
+                      {new Date(cust.createdAt).toLocaleDateString()}
+                    </td>
+
+                    <td className="p-4 text-right space-x-2">
+                      {onOpenCustomerChat && (
+                        <button
+                          onClick={() => onOpenCustomerChat(`chat_${cust.uid}`)}
+                          className="px-2.5 py-1.5 rounded-lg bg-purple-500/10 hover:bg-purple-500/20 border border-purple-500/30 text-purple-300 text-[11px] font-medium transition-colors cursor-pointer"
+                          title="Open Live Chat Support"
+                        >
+                          <MessageSquare className="w-3.5 h-3.5 inline mr-1" />
+                          Chat
+                        </button>
+                      )}
+
+                      <button
+                        onClick={() => {
+                          setSelectedCustomer(cust);
+                          setEditingNotes(cust.notes || '');
+                        }}
+                        className="px-2.5 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-neutral-300 text-[11px] font-medium transition-colors cursor-pointer"
+                      >
+                        Manage
+                      </button>
+                    </td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      {/* Selected Customer Manage Modal */}
+      {selectedCustomer && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-fade-in">
+          <div className="relative w-full max-w-lg bg-[#0A0A0A] border border-white/10 rounded-2xl shadow-2xl overflow-hidden text-neutral-200">
+            <div className="h-1.5 bg-gradient-to-r from-purple-600 to-[#FF6600]" />
+
+            <div className="p-6">
+              <button
+                onClick={() => setSelectedCustomer(null)}
+                className="absolute top-4 right-4 p-1.5 rounded-full text-neutral-400 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+
+              <div className="flex items-center gap-3 mb-6">
+                <div className="w-12 h-12 rounded-2xl bg-[#4D148C] border border-[#FF6600]/40 flex items-center justify-center text-white text-xl font-bold">
+                  {selectedCustomer.fullName.charAt(0).toUpperCase()}
+                </div>
+                <div>
+                  <h3 className="text-lg font-bold text-white">{selectedCustomer.fullName}</h3>
+                  <p className="text-xs text-neutral-400">{selectedCustomer.email}</p>
+                </div>
+              </div>
+
+              {/* Status Selector */}
+              <div className="mb-5 p-4 bg-[#121212] border border-white/10 rounded-xl">
+                <label className="block text-xs font-bold text-neutral-300 mb-2">
+                  Account Status & Level:
+                </label>
+                <div className="grid grid-cols-3 gap-2">
+                  {(['Active', 'VIP', 'Suspended'] as const).map((st) => (
+                    <button
+                      key={st}
+                      onClick={() => handleStatusChange(selectedCustomer.uid, st)}
+                      className={`py-2 px-3 rounded-lg text-xs font-bold border transition-all cursor-pointer ${
+                        selectedCustomer.status === st
+                          ? st === 'VIP'
+                            ? 'bg-[#FF6600] text-white border-[#FF6600]'
+                            : st === 'Active'
+                            ? 'bg-emerald-600 text-white border-emerald-500'
+                            : 'bg-red-600 text-white border-red-500'
+                          : 'bg-white/5 text-neutral-400 border-white/10 hover:text-white'
+                      }`}
+                    >
+                      {st}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Contact Info */}
+              <div className="space-y-2 mb-5 text-xs text-neutral-300">
+                <div className="flex items-center gap-2">
+                  <Phone className="w-4 h-4 text-neutral-500" />
+                  <span>{selectedCustomer.phone || 'No phone number'}</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Building className="w-4 h-4 text-neutral-500" />
+                  <span>{selectedCustomer.company || 'Individual Account'}</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <MapPin className="w-4 h-4 text-neutral-500" />
+                  <span>{selectedCustomer.address || 'No primary address'}</span>
+                </div>
+              </div>
+
+              {/* Internal Notes */}
+              <div className="mb-5">
+                <label className="block text-xs font-bold text-neutral-300 mb-1.5">
+                  Internal Dispatch & Admin Notes:
+                </label>
+                <textarea
+                  rows={3}
+                  value={editingNotes}
+                  onChange={(e) => setEditingNotes(e.target.value)}
+                  placeholder="Add administrative notes regarding custom customs clearance or billing..."
+                  className="w-full bg-[#121212] text-white placeholder-neutral-600 rounded-xl p-3 text-xs border border-white/10 focus:border-[#FF6600] focus:ring-1 focus:ring-[#FF6600] focus:outline-none"
+                />
+                <button
+                  onClick={handleSaveNotes}
+                  disabled={savingNotes}
+                  className="mt-2 px-3 py-1.5 bg-white/10 hover:bg-white/20 text-white text-xs font-semibold rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer"
+                >
+                  <Save className="w-3.5 h-3.5" />
+                  <span>{savingNotes ? 'Saving...' : 'Save Admin Notes'}</span>
+                </button>
+              </div>
+
+              <div className="flex justify-between items-center pt-3 border-t border-white/10">
+                {onOpenCustomerChat && (
+                  <button
+                    onClick={() => {
+                      const cid = `chat_${selectedCustomer.uid}`;
+                      setSelectedCustomer(null);
+                      onOpenCustomerChat(cid);
+                    }}
+                    className="px-4 py-2 bg-[#4D148C] hover:bg-[#3B0F6E] text-white text-xs font-bold rounded-xl transition-all flex items-center gap-2 cursor-pointer"
+                  >
+                    <MessageSquare className="w-4 h-4 text-[#FF6600]" />
+                    <span>Open Live Support Chat</span>
+                  </button>
+                )}
+
+                <button
+                  onClick={() => setSelectedCustomer(null)}
+                  className="px-4 py-2 bg-white/5 hover:bg-white/10 text-neutral-400 hover:text-white text-xs font-medium rounded-xl transition-colors cursor-pointer"
+                >
+                  Close
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Add New Customer Modal */}
+      {isAddModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-fade-in">
+          <div className="relative w-full max-w-md bg-[#0A0A0A] border border-white/10 rounded-2xl shadow-2xl overflow-hidden text-neutral-200">
+            <div className="h-1.5 bg-gradient-to-r from-[#FF6600] to-purple-600" />
+
+            <div className="p-6">
+              <button
+                onClick={() => setIsAddModalOpen(false)}
+                className="absolute top-4 right-4 p-1.5 rounded-full text-neutral-400 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+
+              <h3 className="text-base font-bold text-white mb-4 flex items-center gap-2">
+                <UserPlus className="w-5 h-5 text-[#FF6600]" />
+                <span>Register New Customer Record</span>
+              </h3>
+
+              <form onSubmit={handleCreateCustomer} className="space-y-3">
+                <div>
+                  <label className="block text-[11px] font-semibold text-neutral-300 mb-1">
+                    Full Name <span className="text-[#FF6600]">*</span>
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={newFullName}
+                    onChange={(e) => setNewFullName(e.target.value)}
+                    placeholder="e.g. Katherine Miller"
+                    className="w-full bg-[#121212] text-white placeholder-neutral-600 rounded-xl px-3 py-2 text-xs border border-white/10 focus:border-[#FF6600] focus:ring-1 focus:ring-[#FF6600] focus:outline-none"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-[11px] font-semibold text-neutral-300 mb-1">
+                    Email Address <span className="text-[#FF6600]">*</span>
+                  </label>
+                  <input
+                    type="email"
+                    required
+                    value={newEmail}
+                    onChange={(e) => setNewEmail(e.target.value)}
+                    placeholder="katherine@logix.com"
+                    className="w-full bg-[#121212] text-white placeholder-neutral-600 rounded-xl px-3 py-2 text-xs border border-white/10 focus:border-[#FF6600] focus:ring-1 focus:ring-[#FF6600] focus:outline-none"
+                  />
+                </div>
+
+                <div className="grid grid-cols-2 gap-2">
+                  <div>
+                    <label className="block text-[11px] font-semibold text-neutral-300 mb-1">
+                      Phone Number
+                    </label>
+                    <input
+                      type="text"
+                      value={newPhone}
+                      onChange={(e) => setNewPhone(e.target.value)}
+                      placeholder="+1 (555) 012-3456"
+                      className="w-full bg-[#121212] text-white placeholder-neutral-600 rounded-xl px-3 py-2 text-xs border border-white/10 focus:border-[#FF6600] focus:ring-1 focus:ring-[#FF6600] focus:outline-none"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-semibold text-neutral-300 mb-1">
+                      Company
+                    </label>
+                    <input
+                      type="text"
+                      value={newCompany}
+                      onChange={(e) => setNewCompany(e.target.value)}
+                      placeholder="Organization Name"
+                      className="w-full bg-[#121212] text-white placeholder-neutral-600 rounded-xl px-3 py-2 text-xs border border-white/10 focus:border-[#FF6600] focus:ring-1 focus:ring-[#FF6600] focus:outline-none"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-[11px] font-semibold text-neutral-300 mb-1">
+                    Address
+                  </label>
+                  <input
+                    type="text"
+                    value={newAddress}
+                    onChange={(e) => setNewAddress(e.target.value)}
+                    placeholder="Primary Shipping Facility / Address"
+                    className="w-full bg-[#121212] text-white placeholder-neutral-600 rounded-xl px-3 py-2 text-xs border border-white/10 focus:border-[#FF6600] focus:ring-1 focus:ring-[#FF6600] focus:outline-none"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-[11px] font-semibold text-neutral-300 mb-1">
+                    Account Status
+                  </label>
+                  <select
+                    value={newStatus}
+                    onChange={(e) => setNewStatus(e.target.value as any)}
+                    className="w-full bg-[#121212] text-white rounded-xl px-3 py-2 text-xs border border-white/10 focus:border-[#FF6600] focus:ring-1 focus:ring-[#FF6600] focus:outline-none"
+                  >
+                    <option value="Active">Active Standard Account</option>
+                    <option value="VIP">VIP Corporate Priority Account</option>
+                  </select>
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={creatingCustomer}
+                  className="w-full mt-3 py-2.5 bg-[#FF6600] hover:bg-[#E05500] text-white text-xs font-bold rounded-xl transition-all shadow-lg flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+                >
+                  {creatingCustomer ? (
+                    <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                  ) : (
+                    <span>Register Customer Account</span>
+                  )}
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
