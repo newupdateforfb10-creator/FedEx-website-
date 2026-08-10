@@ -1,0 +1,6 @@
+{
+  "name": "FedEx Logistics - Global Shipment Tracking & Freight Management",
+  "description": "Official FedEx Logistics shipment tracking application with real-time dispatch monitoring, shipping calculators, global network hubs, and administrative portal.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
