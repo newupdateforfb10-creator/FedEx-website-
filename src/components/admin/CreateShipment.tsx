@@ -65,7 +65,7 @@ export const CreateShipment: React.FC<CreateShipmentProps> = ({
   const generateAutoTrackingNumber = () => {
     const randomDigits = Math.floor(1000 + Math.random() * 9000);
     const randomSuffix = Math.floor(100 + Math.random() * 900);
-    setTrackingNumber(`LOGI-${randomDigits}-${randomSuffix}`);
+    setTrackingNumber(`FDX-${randomDigits}-${randomSuffix}`);
   };
 
   const handleImageFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
