@@ -80,13 +80,13 @@ export const AdminLogin: React.FC<AdminLoginProps> = ({ onSuccessLogin, onBackTo
                   type="password"
                   value={passcode}
                   onChange={(e) => setPasscode(e.target.value)}
-                  placeholder="Enter passcode (e.g. 292009)..."
+                  placeholder="Enter admin passcode..."
                   className="w-full bg-[#050505] text-white placeholder-neutral-600 rounded-xl pl-11 pr-4 py-3 text-sm border border-purple-500/30 focus:border-[#FF6600] focus:ring-1 focus:ring-[#FF6600] focus:outline-none transition-all font-mono"
                   required
                 />
               </div>
               <p className="text-[11px] text-neutral-400 mt-2 leading-relaxed">
-                Enter your administrative security passcode (<span className="text-[#FF6600] font-mono font-bold">292009</span>) to access live shipment dispatch operations.
+                Enter your administrative security passcode to access live shipment dispatch operations.
               </p>
             </div>
 
