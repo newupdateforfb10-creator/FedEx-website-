@@ -122,7 +122,7 @@ export const CustomerTracking: React.FC<CustomerTrackingProps> = ({
           </p>
 
           {/* Search Box Form */}
-          <form onSubmit={handleSearch} className="max-w-2xl mx-auto mb-6">
+          <form onSubmit={handleSearch} className="max-w-2xl mx-auto">
             <div className="relative flex flex-col sm:flex-row items-center gap-2 p-2.5 bg-[#08080c] rounded-2xl border border-purple-500/30 focus-within:border-[#FF6600] focus-within:ring-2 focus-within:ring-[#FF6600]/20 shadow-2xl transition-all">
               <div className="relative flex-1 w-full flex items-center pl-3">
                 <Search className="w-5 h-5 text-purple-400 mr-2 shrink-0" />
@@ -154,25 +154,6 @@ export const CustomerTracking: React.FC<CustomerTrackingProps> = ({
               </button>
             </div>
           </form>
-
-          {/* Sample Tracking Numbers Bar */}
-          <div className="flex flex-wrap items-center justify-center gap-2 text-xs">
-            <span className="text-neutral-400 font-semibold">Try Sample FedEx Tracking Numbers:</span>
-            {['FDX-8829-US', 'FDX-1092-NG', 'FDX-4401-DE', 'FDX-9912-JP'].map((sample) => (
-              <button
-                key={sample}
-                type="button"
-                onClick={() => handleQuickSampleSelect(sample)}
-                className={`px-3 py-1.5 rounded-xl border font-mono font-extrabold transition-all cursor-pointer ${
-                  activeTrackingNumber === sample
-                    ? 'bg-[#FF6600] text-white border-orange-400 shadow-md scale-105'
-                    : 'bg-white/5 text-purple-300 border-purple-500/30 hover:bg-[#4D148C]/40 hover:text-white'
-                }`}
-              >
-                {sample}
-              </button>
-            ))}
-          </div>
         </div>
       </section>
 
@@ -429,7 +410,7 @@ export const CustomerTracking: React.FC<CustomerTrackingProps> = ({
               <ul className="list-disc list-inside text-neutral-400 space-y-1">
                 <li>FedEx tracking numbers usually start with FDX- (e.g. FDX-8829-US).</li>
                 <li>Tracking numbers are case-insensitive.</li>
-                <li>Try selecting one of the sample tracking buttons above.</li>
+                <li>Verify the airbill or tracking code on your shipping receipt.</li>
               </ul>
             </div>
 
@@ -448,7 +429,7 @@ export const CustomerTracking: React.FC<CustomerTrackingProps> = ({
             </div>
             <h3 className="text-2xl font-black text-white mb-2">FedEx Express Air & Ground Tracking</h3>
             <p className="text-neutral-400 text-sm max-w-md mx-auto mb-6">
-              Enter your tracking code above or click any of the sample tracking codes to view real-time location and timeline updates.
+              Enter your tracking code above to view real-time location and timeline updates.
             </p>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-3xl mx-auto text-left text-xs pt-6 border-t border-white/10">

@@ -51,26 +51,11 @@ export const Header: React.FC<HeaderProps> = ({
             onClick={onGoHome}
             className="flex items-center gap-3 text-left focus:outline-none group cursor-pointer"
           >
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#4D148C] to-[#2e0b54] p-0.5 flex items-center justify-center text-white shadow-lg group-hover:scale-105 transition-transform border border-purple-500/30">
-              <div className="w-full h-full bg-[#0a0a0a] rounded-[10px] flex items-center justify-center">
-                <Truck className="w-5 h-5 text-[#FF6600]" />
-              </div>
-            </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="font-black text-2xl tracking-tight text-white leading-none">
-                  <span className="text-[#a855f7]">Fed</span>
-                  <span className="text-[#FF6600]">Ex</span>
-                </span>
-                <span className="text-white text-base font-extrabold tracking-tight">Logistics</span>
-                <span className="bg-[#FF6600]/15 text-[#FF6600] border border-[#FF6600]/30 text-[10px] font-bold px-1.5 py-0.5 rounded uppercase tracking-wider hidden sm:inline-block">
-                  Express Cargo
-                </span>
-              </div>
-              <p className="text-[11px] text-neutral-400 font-medium hidden md:block">
-                Global Supply Chain & Real-Time Tracking Network
-              </p>
-            </div>
+            <img
+              src="/fedex-logo-white.svg"
+              alt="FedEx Logistics"
+              className="h-9 sm:h-10 w-auto object-contain group-hover:scale-105 transition-transform"
+            />
           </button>
 
           {/* Action Controls & Customer Auth */}

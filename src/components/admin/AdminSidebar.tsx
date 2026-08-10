@@ -53,23 +53,46 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
 
   return (
     <>
-      {/* Mobile Header Bar */}
-      <div className="lg:hidden bg-[#0a0a0c] text-white px-4 py-3 border-b border-purple-900/30 flex items-center justify-between sticky top-0 z-30">
-        <div className="flex items-center gap-2">
-          <div className="w-8 h-8 rounded-lg bg-[#4D148C] flex items-center justify-center text-white font-bold">
-            <Truck className="w-4 h-4 text-[#FF6600]" />
+      {/* Mobile Top Header Bar & Quick Tabs */}
+      <div className="lg:hidden sticky top-0 z-30 bg-[#0a0a0c] border-b border-purple-900/30 shadow-md">
+        <div className="px-4 py-3 flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <img src="/fedex-logo-white.svg" alt="FedEx Logistics Admin" className="h-7 w-auto object-contain" />
+            <span className="text-[10px] text-purple-400 font-bold block truncate border-l border-white/10 pl-2">
+              {NAV_ITEMS.find((item) => item.id === currentTab)?.label || 'Dashboard'}
+            </span>
           </div>
-          <span className="font-bold text-sm tracking-tight text-white">
-            <span className="text-[#a855f7]">Fed</span><span className="text-[#FF6600]">Ex</span> Logistics Admin
-          </span>
+
+          <button
+            onClick={() => setMobileOpen(!mobileOpen)}
+            className="p-2 rounded-xl bg-neutral-900 border border-white/10 text-neutral-300 hover:text-white shrink-0 cursor-pointer"
+            aria-label="Toggle Navigation Menu"
+          >
+            {mobileOpen ? <X className="w-5 h-5 text-[#FF6600]" /> : <Menu className="w-5 h-5" />}
+          </button>
         </div>
 
-        <button
-          onClick={() => setMobileOpen(!mobileOpen)}
-          className="p-2 rounded-lg bg-neutral-900 border border-white/10 text-neutral-300 hover:text-white"
-        >
-          {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-        </button>
+        {/* Horizontal Quick Switch Navigation Strip for Mobile/Tablets */}
+        <div className="px-3 py-2 bg-[#050505] border-t border-white/5 flex items-center gap-2 overflow-x-auto scrollbar-none text-xs">
+          {NAV_ITEMS.map((item) => {
+            const Icon = item.icon;
+            const isActive = currentTab === item.id;
+            return (
+              <button
+                key={item.id}
+                onClick={() => handleNavClick(item.id)}
+                className={`shrink-0 px-3 py-1.5 rounded-xl font-bold flex items-center gap-1.5 transition-all text-xs cursor-pointer ${
+                  isActive
+                    ? 'bg-[#FF6600] text-white shadow-md'
+                    : 'bg-white/5 text-neutral-400 hover:text-white hover:bg-white/10'
+                }`}
+              >
+                <Icon className="w-3.5 h-3.5" />
+                <span>{item.label}</span>
+              </button>
+            );
+          })}
+        </div>
       </div>
 
       {/* Backdrop overlay for mobile drawer */}
@@ -82,25 +105,18 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
 
       {/* Sidebar Container */}
       <aside
-        className={`fixed lg:static top-0 bottom-0 left-0 z-50 w-64 bg-[#08080c] border-r border-purple-900/30 text-neutral-200 flex flex-col justify-between transition-transform duration-300 lg:translate-x-0 ${
+        className={`fixed lg:static top-0 bottom-0 left-0 z-50 w-72 max-w-[85vw] lg:w-64 bg-[#08080c] border-r border-purple-900/30 text-neutral-200 flex flex-col justify-between transition-transform duration-300 lg:translate-x-0 ${
           mobileOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
         <div>
           {/* Sidebar Top Brand Header */}
-          <div className="p-6 border-b border-purple-900/30 flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#4D148C] to-[#2e0b54] flex items-center justify-center text-white shadow-md border border-purple-500/30">
-                <ShieldCheck className="w-5 h-5 text-[#FF6600]" />
-              </div>
-              <div>
-                <h2 className="font-black text-white text-base tracking-tight leading-none">
-                  <span className="text-[#a855f7]">Fed</span><span className="text-[#FF6600]">Ex</span> Admin
-                </h2>
-                <span className="text-[10px] uppercase font-bold text-[#FF6600] tracking-wider">
-                  Dispatch Portal
-                </span>
-              </div>
+          <div className="p-5 border-b border-purple-900/30 flex items-center justify-between">
+            <div>
+              <img src="/fedex-logo-white.svg" alt="FedEx Logistics Admin" className="h-8 w-auto object-contain mb-1" />
+              <span className="text-[10px] uppercase font-bold text-[#FF6600] tracking-wider block">
+                Dispatch Admin Portal
+              </span>
             </div>
 
             <button

@@ -9,7 +9,8 @@ import {
   CheckCheck,
   Sparkles,
   Headphones,
-  RefreshCw
+  RefreshCw,
+  ArrowLeft
 } from 'lucide-react';
 import { ChatMessage, SupportChatSession } from '../../types';
 import {
@@ -107,9 +108,13 @@ export const AdminSupportChat: React.FC<AdminSupportChatProps> = ({ initialChatI
   );
 
   return (
-    <div className="h-[75vh] min-h-[550px] bg-[#0A0A0A] border border-white/10 rounded-2xl overflow-hidden flex flex-col md:flex-row shadow-2xl font-sans">
+    <div className="h-[75vh] min-h-[500px] bg-[#0A0A0A] border border-white/10 rounded-2xl overflow-hidden flex flex-col md:flex-row shadow-2xl font-sans">
       {/* Left Conversations Sidebar */}
-      <div className="w-full md:w-80 border-r border-white/10 flex flex-col bg-[#0D0D0D]">
+      <div
+        className={`w-full md:w-80 border-r border-white/10 flex flex-col bg-[#0D0D0D] ${
+          selectedChatId ? 'hidden md:flex' : 'flex'
+        }`}
+      >
         <div className="p-4 border-b border-white/10 space-y-3">
           <div className="flex items-center justify-between">
             <h3 className="text-sm font-bold text-white flex items-center gap-2">
@@ -185,29 +190,41 @@ export const AdminSupportChat: React.FC<AdminSupportChatProps> = ({ initialChatI
       </div>
 
       {/* Right Active Message Thread */}
-      <div className="flex-1 flex flex-col bg-[#050505]">
+      <div
+        className={`flex-1 flex flex-col bg-[#050505] ${
+          !selectedChatId ? 'hidden md:flex' : 'flex'
+        }`}
+      >
         {activeSession ? (
           <>
             {/* Active Thread Header */}
-            <div className="p-4 bg-[#0d0d0d] border-b border-white/10 flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-full bg-[#4D148C] border border-[#FF6600]/40 flex items-center justify-center font-bold text-white text-sm">
+            <div className="p-3 sm:p-4 bg-[#0d0d0d] border-b border-white/10 flex items-center justify-between">
+              <div className="flex items-center gap-2 sm:gap-3">
+                <button
+                  onClick={() => setSelectedChatId(null)}
+                  className="md:hidden p-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-neutral-300 mr-1 cursor-pointer"
+                  title="Back to Chat List"
+                >
+                  <ArrowLeft className="w-4 h-4 text-[#FF6600]" />
+                </button>
+
+                <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-[#4D148C] border border-[#FF6600]/40 flex items-center justify-center font-bold text-white text-xs sm:text-sm shrink-0">
                   {activeSession.userName.charAt(0).toUpperCase()}
                 </div>
-                <div>
-                  <h4 className="text-xs font-bold text-white flex items-center gap-2">
-                    <span>{activeSession.userName}</span>
-                    <span className="text-[10px] px-2 py-0.5 rounded bg-purple-500/20 text-purple-300 font-semibold border border-purple-500/30">
+                <div className="min-w-0">
+                  <h4 className="text-xs font-bold text-white flex items-center gap-2 truncate">
+                    <span className="truncate">{activeSession.userName}</span>
+                    <span className="text-[10px] px-2 py-0.5 rounded bg-purple-500/20 text-purple-300 font-semibold border border-purple-500/30 shrink-0">
                       Customer
                     </span>
                   </h4>
-                  <p className="text-[10px] text-neutral-400">{activeSession.userEmail}</p>
+                  <p className="text-[10px] text-neutral-400 truncate">{activeSession.userEmail}</p>
                 </div>
               </div>
 
-              <div className="text-right">
-                <span className="text-[10px] text-emerald-400 font-mono bg-emerald-500/10 px-2 py-1 rounded-lg border border-emerald-500/30">
-                  ● Real-Time Sync Active
+              <div className="text-right shrink-0">
+                <span className="text-[10px] text-emerald-400 font-mono bg-emerald-500/10 px-2 py-1 rounded-lg border border-emerald-500/30 hidden sm:inline-block">
+                  ● Real-Time Sync
                 </span>
               </div>
             </div>

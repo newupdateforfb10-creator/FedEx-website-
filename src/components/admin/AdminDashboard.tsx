@@ -75,7 +75,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       </div>
 
       {/* Overview Stats Cards Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
         {/* Total */}
         <div className="bg-[#0a0a0a] rounded-2xl p-5 border border-white/10 shadow-sm hover:border-white/20 transition-all">
           <div className="flex items-center justify-between mb-3">

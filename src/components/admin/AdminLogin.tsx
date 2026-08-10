@@ -54,9 +54,7 @@ export const AdminLogin: React.FC<AdminLoginProps> = ({ onSuccessLogin, onBackTo
           </div>
 
           <div className="text-center mb-8">
-            <h1 className="text-2xl font-black text-white tracking-tight">
-              <span className="text-[#a855f7]">Fed</span><span className="text-[#FF6600]">Ex</span> Logistics Admin
-            </h1>
+            <img src="/fedex-logo-white.svg" alt="FedEx Logistics Admin" className="h-10 w-auto object-contain mx-auto mb-2" />
             <p className="text-xs text-neutral-400 mt-1 font-medium">
               Authorized Dispatch Officer Authentication
             </p>
@@ -110,7 +108,7 @@ export const AdminLogin: React.FC<AdminLoginProps> = ({ onSuccessLogin, onBackTo
           </form>
 
           <div className="mt-8 pt-6 border-t border-white/10 text-center text-[11px] text-neutral-500">
-            <span>LogiTrack Enterprise Security • Firebase Auth & Firestore Protected</span>
+            <span>FedEx Logistics Enterprise Security • Firebase Auth & Firestore Protected</span>
           </div>
         </div>
       </div>

@@ -30,23 +30,13 @@ export const Footer: React.FC<FooterProps> = ({ onGoToAdmin, onGoHome }) => {
         <div className="grid grid-cols-1 md:grid-cols-5 gap-8 mb-12">
           {/* Col 1: FedEx Logistics Brand */}
           <div className="md:col-span-2 space-y-4">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#4D148C] to-[#2e0b54] p-0.5 flex items-center justify-center text-white shadow-lg">
-                <div className="w-full h-full bg-[#08080c] rounded-[10px] flex items-center justify-center">
-                  <Truck className="w-5 h-5 text-[#FF6600]" />
-                </div>
-              </div>
-              <div>
-                <span className="font-black text-2xl text-white tracking-tight leading-none block">
-                  <span className="text-[#a855f7]">Fed</span>
-                  <span className="text-[#FF6600]">Ex</span>
-                  <span className="text-white font-light text-xl ml-1">Logistics</span>
-                </span>
-                <span className="text-[11px] text-[#FF6600] font-semibold tracking-wider uppercase">
-                  Global Supply Chain & Cargo Solutions
-                </span>
-              </div>
-            </div>
+            <button onClick={onGoHome} className="text-left focus:outline-none">
+              <img
+                src="/fedex-logo-white.svg"
+                alt="FedEx Logistics"
+                className="h-9 w-auto object-contain"
+              />
+            </button>
 
             <p className="text-xs text-neutral-400 leading-relaxed max-w-sm">
               FedEx Logistics connects 99% of global GDP across 220+ countries and territories. Providing real-time express freight tracking, customs brokerage, supply chain intelligence, and cold-chain temperature logistics.

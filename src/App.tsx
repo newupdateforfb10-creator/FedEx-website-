@@ -32,9 +32,26 @@ function MainAppContent() {
     return window.location.pathname || '/';
   });
 
+  // Helper to extract active admin tab from URL
+  const getDerivedAdminTab = (path: string) => {
+    if (path.includes('/admin/')) {
+      const sub = path.split('/admin/')[1]?.split('/')[0];
+      if (sub) return sub;
+    }
+    return 'dashboard';
+  };
+
   // Admin sub-tab state: 'dashboard' | 'shipments' | 'create' | 'detail' | 'customers' | 'chat' | 'updates' | 'settings'
-  const [adminTab, setAdminTab] = useState<string>('dashboard');
-  const [selectedShipmentId, setSelectedShipmentId] = useState<string | null>(null);
+  const [adminTab, setAdminTab] = useState<string>(() => {
+    return getDerivedAdminTab(window.location.pathname || '/');
+  });
+  const [selectedShipmentId, setSelectedShipmentId] = useState<string | null>(() => {
+    const path = window.location.pathname || '';
+    if (path.includes('/admin/shipments/')) {
+      return path.split('/admin/shipments/')[1] || null;
+    }
+    return null;
+  });
   const [selectedChatId, setSelectedChatId] = useState<string | null>(null);
 
   // Customer tracking query state
@@ -48,6 +65,9 @@ function MainAppContent() {
   const navigateTo = (path: string, searchParam?: string) => {
     window.history.pushState({}, '', searchParam ? `${path}?tracking=${searchParam}` : path);
     setCurrentPath(path);
+    if (path.includes('/admin/')) {
+      setAdminTab(getDerivedAdminTab(path));
+    }
     if (searchParam) {
       setCustomerTrackingNum(searchParam);
     }
@@ -56,7 +76,11 @@ function MainAppContent() {
   // Listen to browser popstate (back/forward buttons)
   useEffect(() => {
     const handlePopState = () => {
-      setCurrentPath(window.location.pathname || '/');
+      const newPath = window.location.pathname || '/';
+      setCurrentPath(newPath);
+      if (newPath.includes('/admin/')) {
+        setAdminTab(getDerivedAdminTab(newPath));
+      }
       const params = new URLSearchParams(window.location.search);
       const trk = params.get('tracking');
       if (trk) setCustomerTrackingNum(trk);
@@ -135,8 +159,8 @@ function MainAppContent() {
 
         {/* Admin Content Canvas */}
         <div className="flex-1 min-w-0 flex flex-col bg-[#050505]">
-          {/* Top Admin Header Bar */}
-          <header className="bg-[#0a0a0a]/80 backdrop-blur-md border-b border-white/10 px-6 py-4 flex items-center justify-between sticky top-0 z-20">
+          {/* Top Admin Header Bar (Desktop View) */}
+          <header className="hidden lg:flex bg-[#0a0a0a]/80 backdrop-blur-md border-b border-white/10 px-6 py-4 items-center justify-between sticky top-0 z-20">
             <div>
               <h1 className="text-base font-bold text-white capitalize tracking-tight">
                 {adminTab === 'detail'
@@ -165,7 +189,7 @@ function MainAppContent() {
             </div>
           </header>
 
-          <main className="p-4 sm:p-6 lg:p-8 flex-1 max-w-7xl w-full mx-auto">
+          <main className="p-3 sm:p-6 lg:p-8 flex-1 max-w-7xl w-full mx-auto">
             {adminTab === 'dashboard' && (
               <AdminDashboard
                 shipments={shipments}
