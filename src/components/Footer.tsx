@@ -121,6 +121,14 @@ export const Footer: React.FC<FooterProps> = ({ onGoToAdmin, onGoHome }) => {
             </button>
             <span>•</span>
             <span className="text-purple-400 font-semibold">Real-Time Firestore Sync Active</span>
+            <span>•</span>
+            <button
+              onClick={onGoToAdmin}
+              className="text-neutral-600 hover:text-neutral-400 text-[11px] transition-colors cursor-pointer"
+              title="Staff Access"
+            >
+              Staff
+            </button>
           </div>
         </div>
       </div>

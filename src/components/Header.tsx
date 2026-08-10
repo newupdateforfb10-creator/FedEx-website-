@@ -52,6 +52,14 @@ export const Header: React.FC<HeaderProps> = ({
               <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
               <span className="hidden sm:inline font-bold">Global Logistics Network</span>
               <span className="text-emerald-400 font-bold">Online</span>
+              <button
+                onClick={onGoToAdmin}
+                className="ml-1.5 opacity-40 hover:opacity-100 transition-opacity text-neutral-400 hover:text-[#FF6600] p-0.5 rounded cursor-pointer"
+                title="Staff Portal Access"
+                aria-label="Staff Portal Access"
+              >
+                <ShieldCheck className="w-3.5 h-3.5" />
+              </button>
             </div>
           ) : (
             <button
