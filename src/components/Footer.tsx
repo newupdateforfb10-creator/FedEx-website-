@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Package, Shield, Globe, PhoneCall, Mail, Truck, Award, ShieldCheck, MapPin } from 'lucide-react';
 
 interface FooterProps {
@@ -7,6 +7,20 @@ interface FooterProps {
 }
 
 export const Footer: React.FC<FooterProps> = ({ onGoToAdmin, onGoHome }) => {
+  const [adminClickCount, setAdminClickCount] = useState<number>(0);
+
+  const handleAdminClick = () => {
+    const nextCount = adminClickCount + 1;
+    if (nextCount >= 3) {
+      setAdminClickCount(0);
+      onGoToAdmin();
+    } else {
+      setAdminClickCount(nextCount);
+      setTimeout(() => {
+        setAdminClickCount(0);
+      }, 3000);
+    }
+  };
   return (
     <footer className="bg-[#08080c] text-neutral-400 border-t border-purple-900/30 mt-20 relative overflow-hidden">
       {/* Decorative top gradient bar */}
@@ -123,11 +137,15 @@ export const Footer: React.FC<FooterProps> = ({ onGoToAdmin, onGoHome }) => {
             <span className="text-purple-400 font-semibold">Real-Time Firestore Sync Active</span>
             <span>•</span>
             <button
-              onClick={onGoToAdmin}
+              onClick={handleAdminClick}
               className="text-neutral-600 hover:text-neutral-400 text-[11px] transition-colors cursor-pointer"
-              title="Staff Access"
+              title={
+                adminClickCount > 0
+                  ? `Click ${3 - adminClickCount} more time(s) for Staff Access`
+                  : 'Staff Access'
+              }
             >
-              Staff
+              Staff {adminClickCount > 0 ? `(${adminClickCount}/3)` : ''}
             </button>
           </div>
         </div>

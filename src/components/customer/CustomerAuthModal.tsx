@@ -98,15 +98,6 @@ export const CustomerAuthModal: React.FC<CustomerAuthModalProps> = ({
     }
   };
 
-  const handleDemoCustomer = () => {
-    setEmail('customer.demo@fedexlogistics.com');
-    setPassword('DemoUser2026!');
-    setFullName('Jonathan Vance');
-    setPhone('+1 (555) 019-2834');
-    setCompany('Vance Global Imports');
-    setAddress('100 FedEx Parkway, Memphis, TN 38120');
-  };
-
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-fade-in">
       <div className="relative w-full max-w-md bg-[#0a0a0a] border border-white/10 rounded-2xl shadow-2xl overflow-hidden text-neutral-200">
@@ -312,18 +303,6 @@ export const CustomerAuthModal: React.FC<CustomerAuthModalProps> = ({
               )}
             </button>
           </form>
-
-          {/* Quick Demo Fill Helper */}
-          <div className="mt-4 pt-3 border-t border-white/10 flex items-center justify-between text-[11px]">
-            <span className="text-neutral-500">Testing?</span>
-            <button
-              type="button"
-              onClick={handleDemoCustomer}
-              className="text-[#FF6600] hover:text-white transition-colors underline font-medium cursor-pointer"
-            >
-              Fill Demo Customer Info
-            </button>
-          </div>
         </div>
       </div>
     </div>

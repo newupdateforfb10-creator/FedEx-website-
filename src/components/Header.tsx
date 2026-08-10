@@ -21,10 +21,25 @@ export const Header: React.FC<HeaderProps> = ({
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [authMode, setAuthMode] = useState<'signin' | 'signup'>('signin');
   const [menuOpen, setMenuOpen] = useState(false);
+  const [adminClickCount, setAdminClickCount] = useState<number>(0);
 
   const handleOpenAuth = (mode: 'signin' | 'signup') => {
     setAuthMode(mode);
     setAuthModalOpen(true);
+  };
+
+  const handleAdminClick = () => {
+    const nextCount = adminClickCount + 1;
+    if (nextCount >= 3) {
+      setAdminClickCount(0);
+      onGoToAdmin();
+    } else {
+      setAdminClickCount(nextCount);
+      // Auto-reset click count after 3 seconds if inactive
+      setTimeout(() => {
+        setAdminClickCount(0);
+      }, 3000);
+    }
   };
 
   return (
@@ -126,14 +141,27 @@ export const Header: React.FC<HeaderProps> = ({
                   </div>
                 )}
 
-                {/* Staff Portal trigger button */}
+                {/* Staff Portal trigger button (Requires 3 clicks to open admin passcode screen) */}
                 <button
-                  onClick={onGoToAdmin}
-                  className="opacity-40 hover:opacity-100 transition-opacity text-neutral-400 hover:text-[#FF6600] p-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/5 cursor-pointer"
-                  title="FedEx Staff Dispatch Portal"
+                  onClick={handleAdminClick}
+                  className={`relative transition-all p-1.5 rounded-xl border cursor-pointer ${
+                    adminClickCount > 0
+                      ? 'bg-[#FF6600]/20 border-[#FF6600] text-[#FF6600] opacity-100 scale-105'
+                      : 'opacity-40 hover:opacity-100 text-neutral-400 hover:text-[#FF6600] bg-white/5 hover:bg-white/10 border-white/5'
+                  }`}
+                  title={
+                    adminClickCount > 0
+                      ? `Click ${3 - adminClickCount} more time(s) for Staff Access`
+                      : 'FedEx Staff Dispatch Portal'
+                  }
                   aria-label="Staff Access"
                 >
                   <ShieldCheck className="w-4 h-4" />
+                  {adminClickCount > 0 && (
+                    <span className="absolute -top-1 -right-1 w-3.5 h-3.5 rounded-full bg-[#FF6600] text-white text-[9px] font-bold flex items-center justify-center shadow-md">
+                      {adminClickCount}
+                    </span>
+                  )}
                 </button>
               </div>
             ) : (
