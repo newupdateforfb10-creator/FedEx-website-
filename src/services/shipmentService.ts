@@ -2,10 +2,24 @@ import { apiRequest, ApiError } from './api';
 import { Shipment, TrackingEvent } from '../types';
 
 export function generateTrackingNumber(prefix = 'FDX'): string {
-  const num = Math.floor(1000 + Math.random() * 9000);
-  const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
-  const suffix = chars[Math.floor(Math.random() * chars.length)] + chars[Math.floor(Math.random() * chars.length)];
-  return `${prefix}-${num}-${suffix}`;
+  const cleanPrefix = prefix.trim().toUpperCase().replace(/[^A-Z0-9]/g, '') || 'FDX';
+  const buf = new Uint32Array(2);
+  if (typeof crypto !== 'undefined' && crypto.getRandomValues) {
+    crypto.getRandomValues(buf);
+  } else {
+    buf[0] = Math.floor(Math.random() * 0xffffffff);
+    buf[1] = Math.floor(Math.random() * 0xffffffff);
+  }
+  const high = (buf[0] % 900_000) + 100_000;
+  const low = String(buf[1] % 1_000_000).padStart(6, '0');
+  return `${cleanPrefix}${high}${low}`;
+}
+
+export async function requestUniqueTrackingNumber(): Promise<string> {
+  const data = await apiRequest<{ trackingNumber: string }>('/api/admin/tracking/generate', {
+    method: 'POST',
+  });
+  return data.trackingNumber;
 }
 
 export async function getShipmentByTrackingNumber(trackingNumber: string): Promise<Shipment | null> {

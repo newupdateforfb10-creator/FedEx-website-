@@ -15,46 +15,37 @@ import {
 } from '../../data/logisticsMedia';
 
 const CustomsVisual: React.FC = () => (
-  <div className="relative h-full w-full overflow-hidden bg-gradient-to-br from-[#1b0c33] via-[#120d1f] to-[#0a0a0f] flex items-center justify-center p-6">
+  <div className="relative h-full w-full overflow-hidden bg-gradient-to-br from-[#2B0C52] via-[#3A0F6B] to-[#4D148C] flex items-center justify-center p-6">
     <svg
       viewBox="0 0 420 240"
-      className="w-full h-full max-w-[380px] opacity-90"
+      className="w-full h-full max-w-[380px] opacity-95"
       fill="none"
       aria-hidden="true"
     >
       <defs>
         <linearGradient id="customsArc" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor="#a855f7" stopOpacity="0.85" />
-          <stop offset="100%" stopColor="#FF6600" stopOpacity="0.95" />
+          <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.9" />
+          <stop offset="100%" stopColor="#FF6200" stopOpacity="1" />
         </linearGradient>
       </defs>
-      <rect x="20" y="20" width="380" height="200" rx="14" stroke="rgba(255,255,255,0.08)" strokeWidth="1" />
-      <line x1="20" y1="70" x2="400" y2="70" stroke="rgba(255,255,255,0.06)" strokeWidth="1" />
-      <line x1="20" y1="120" x2="400" y2="120" stroke="rgba(255,255,255,0.06)" strokeWidth="1" />
-      <line x1="20" y1="170" x2="400" y2="170" stroke="rgba(255,255,255,0.06)" strokeWidth="1" />
-
-      {/* Electronic clearance checklist lanes */}
-      <rect x="44" y="42" width="146" height="44" rx="8" fill="rgba(77,20,140,0.32)" stroke="rgba(168,85,247,0.45)" />
-      <text x="58" y="61" fill="#e9d5ff" fontSize="9" fontWeight="700" letterSpacing="1.2">
+      <rect x="20" y="20" width="380" height="200" rx="10" stroke="rgba(255,255,255,0.18)" strokeWidth="1" />
+      <rect x="44" y="42" width="146" height="44" rx="6" fill="rgba(255,255,255,0.12)" stroke="rgba(255,255,255,0.35)" />
+      <text x="58" y="61" fill="#FFFFFF" fontSize="9" fontWeight="700" letterSpacing="1.2">
         HS TARIFF FILING
       </text>
-      <text x="58" y="76" fill="#9ca3af" fontSize="8">
+      <text x="58" y="76" fill="#E9D5FF" fontSize="8">
         Electronic Pre-Arrival
       </text>
-
-      <rect x="230" y="42" width="146" height="44" rx="8" fill="rgba(255,102,0,0.14)" stroke="rgba(255,102,0,0.45)" />
-      <text x="244" y="61" fill="#fdba74" fontSize="9" fontWeight="700" letterSpacing="1.2">
+      <rect x="230" y="42" width="146" height="44" rx="6" fill="rgba(255,98,0,0.22)" stroke="rgba(255,140,66,0.7)" />
+      <text x="244" y="61" fill="#FFFFFF" fontSize="9" fontWeight="700" letterSpacing="1.2">
         PORT RELEASE
       </text>
-      <text x="244" y="76" fill="#9ca3af" fontSize="8">
+      <text x="244" y="76" fill="#FED7AA" fontSize="8">
         Bonded Hub Cleared
       </text>
-
       <path d="M190 64 H230" stroke="url(#customsArc)" strokeWidth="2.5" strokeDasharray="4 3" />
-
-      {/* Manifest bars */}
-      <rect x="44" y="106" width="332" height="88" rx="10" fill="rgba(5,5,8,0.65)" stroke="rgba(255,255,255,0.08)" />
-      <text x="60" y="128" fill="#a855f7" fontSize="9" fontWeight="700" letterSpacing="1.4">
+      <rect x="44" y="106" width="332" height="88" rx="8" fill="rgba(0,0,0,0.24)" stroke="rgba(255,255,255,0.16)" />
+      <text x="60" y="128" fill="#FFD1B3" fontSize="9" fontWeight="700" letterSpacing="1.4">
         GLOBAL CLEARANCE GATEWAYS
       </text>
       {[
@@ -63,12 +54,12 @@ const CustomsVisual: React.FC = () => (
         { label: 'STN · UK CDS', pct: 220, val: '20m' },
       ].map((row, idx) => (
         <g key={row.label} transform={`translate(60, ${142 + idx * 16})`}>
-          <text x="0" y="7" fill="#d4d4d8" fontSize="8.5" fontFamily="monospace">
+          <text x="0" y="7" fill="#FFFFFF" fontSize="8.5" fontFamily="monospace">
             {row.label}
           </text>
-          <rect x="92" y="1" width="175" height="6" rx="3" fill="rgba(255,255,255,0.08)" />
+          <rect x="92" y="1" width="175" height="6" rx="3" fill="rgba(255,255,255,0.18)" />
           <rect x="92" y="1" width={row.pct * 0.65} height="6" rx="3" fill="url(#customsArc)" />
-          <text x="280" y="7" fill="#FF6600" fontSize="8.5" fontFamily="monospace" fontWeight="700">
+          <text x="280" y="7" fill="#FF8C42" fontSize="8.5" fontFamily="monospace" fontWeight="700">
             {row.val}
           </text>
         </g>
@@ -78,7 +69,7 @@ const CustomsVisual: React.FC = () => (
 );
 
 const CorridorsVisual: React.FC = () => (
-  <div className="relative h-full w-full overflow-hidden bg-gradient-to-br from-[#0f111c] via-[#120922] to-[#0a0a0f] flex items-center justify-center p-6">
+  <div className="relative h-full w-full overflow-hidden bg-gradient-to-br from-[#2B0C52] via-[#3A0F6B] to-[#4D148C] flex items-center justify-center p-6">
     <svg
       viewBox="0 0 420 240"
       className="w-full h-full max-w-[380px] opacity-95"
@@ -87,27 +78,22 @@ const CorridorsVisual: React.FC = () => (
     >
       <defs>
         <linearGradient id="routeLine" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0%" stopColor="#a855f7" />
-          <stop offset="50%" stopColor="#FF6600" />
-          <stop offset="100%" stopColor="#a855f7" />
+          <stop offset="0%" stopColor="#FFFFFF" />
+          <stop offset="50%" stopColor="#FF6200" />
+          <stop offset="100%" stopColor="#FFFFFF" />
         </linearGradient>
       </defs>
-      {/* Subtle latitude/longitude grid */}
       {[48, 96, 144, 192].map((y) => (
-        <line key={y} x1="16" y1={y} x2="404" y2={y} stroke="rgba(255,255,255,0.05)" strokeWidth="1" />
+        <line key={y} x1="16" y1={y} x2="404" y2={y} stroke="rgba(255,255,255,0.08)" strokeWidth="1" />
       ))}
       {[84, 168, 252, 336].map((x) => (
-        <line key={x} x1={x} y1="16" x2={x} y2="224" stroke="rgba(255,255,255,0.05)" strokeWidth="1" />
+        <line key={x} x1={x} y1="16" x2={x} y2="224" stroke="rgba(255,255,255,0.08)" strokeWidth="1" />
       ))}
-
-      {/* Great-circle air corridors */}
       <path d="M74 112 Q140 52 214 96" stroke="url(#routeLine)" strokeWidth="2" strokeDasharray="5 4" />
       <path d="M214 96 Q285 48 348 122" stroke="url(#routeLine)" strokeWidth="2" strokeDasharray="5 4" />
-      <path d="M74 112 Q94 148 118 134" stroke="#a855f7" strokeWidth="1.5" opacity="0.7" />
-      <path d="M214 96 Q196 138 184 128" stroke="#FF6600" strokeWidth="1.5" opacity="0.75" />
-      <path d="M118 134 Q220 182 348 122" stroke="rgba(255,102,0,0.45)" strokeWidth="1.5" />
-
-      {/* Hub Nodes */}
+      <path d="M74 112 Q94 148 118 134" stroke="#E9D5FF" strokeWidth="1.5" opacity="0.8" />
+      <path d="M214 96 Q196 138 184 128" stroke="#FF6200" strokeWidth="1.5" opacity="0.9" />
+      <path d="M118 134 Q220 182 348 122" stroke="rgba(255,140,66,0.55)" strokeWidth="1.5" />
       {[
         { x: 74, y: 112, code: 'MEM', label: 'World Hub' },
         { x: 118, y: 134, code: 'IND', label: 'North America' },
@@ -116,8 +102,8 @@ const CorridorsVisual: React.FC = () => (
         { x: 348, y: 122, code: 'CAN', label: 'Asia Hub' },
       ].map((hub) => (
         <g key={hub.code} transform={`translate(${hub.x}, ${hub.y})`}>
-          <circle r="10" fill="rgba(255,102,0,0.16)" />
-          <circle r="4.5" fill="#FF6600" stroke="#fff" strokeWidth="1.5" />
+          <circle r="10" fill="rgba(255,98,0,0.28)" />
+          <circle r="4.5" fill="#FF6200" stroke="#fff" strokeWidth="1.5" />
           <text
             x="0"
             y="-14"
@@ -129,7 +115,7 @@ const CorridorsVisual: React.FC = () => (
           >
             {hub.code}
           </text>
-          <text x="0" y="21" textAnchor="middle" fill="#a1a1aa" fontSize="7.5">
+          <text x="0" y="21" textAnchor="middle" fill="#E9D5FF" fontSize="7.5">
             {hub.label}
           </text>
         </g>
@@ -182,8 +168,8 @@ export const OperationsGallery: React.FC = () => {
 
     if (!item.image || brokenImages[item.id]) {
       return (
-        <div className="h-full w-full bg-[#120d1d] flex flex-col items-center justify-center text-neutral-400 gap-2">
-          <ImageOff className="w-7 h-7 text-purple-400/70" />
+        <div className="h-full w-full bg-[#F3EEF9] flex flex-col items-center justify-center text-[#4D148C] gap-2">
+          <ImageOff className="w-7 h-7 opacity-70" />
           <span className="text-xs font-medium">Media unavailable</span>
         </div>
       );
@@ -206,25 +192,25 @@ export const OperationsGallery: React.FC = () => {
   return (
     <section
       id="gallery"
-      className="scroll-mt-20 bg-[#0a0a0c] rounded-3xl p-4 sm:p-8 lg:p-10 border border-white/10 shadow-2xl space-y-6 sm:space-y-8"
+      className="scroll-mt-24 bg-white rounded-md p-5 sm:p-8 lg:p-10 border border-[#E5E7EB] shadow-sm space-y-6 sm:space-y-8"
     >
       {/* Section Header */}
-      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 border-b border-white/10 pb-6">
+      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 border-b border-[#E5E7EB] pb-6">
         <div className="max-w-2xl">
-          <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#FF6600] mb-2">
+          <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-[#FF6200] mb-2">
             Global Fleet & Facilities
           </p>
-          <h2 className="text-2xl sm:text-4xl font-black text-white tracking-tight leading-tight">
-            Inside Our Air, Sea & Ground Operations
+          <h2 className="text-2xl sm:text-4xl font-light text-[#1F2937] tracking-tight leading-tight">
+            Inside our air, sea & ground operations
           </h2>
-          <p className="text-sm text-neutral-400 mt-2 leading-relaxed">
+          <p className="text-sm text-[#595959] mt-2 leading-relaxed">
             Explore eight pillars of our logistics network — cargo aircraft, automated airport sorting hubs, maritime container ports, express courier fleets, fulfillment centers, and cold-chain handling.
           </p>
         </div>
 
         {/* Category Filter Tabs */}
         <div
-          className="flex flex-wrap items-center gap-1 border-b lg:border-b-0 border-white/10 pb-3 lg:pb-0"
+          className="flex flex-wrap items-center gap-1.5"
           role="tablist"
           aria-label="Filter operations gallery"
         >
@@ -236,10 +222,10 @@ export const OperationsGallery: React.FC = () => {
                 role="tab"
                 aria-selected={isActive}
                 onClick={() => handleCategorySelect(category)}
-                className={`px-3.5 py-2 rounded-lg text-xs font-bold whitespace-nowrap transition-colors cursor-pointer ${
+                className={`px-3.5 py-2 rounded-[2px] text-xs font-bold whitespace-nowrap transition-colors cursor-pointer ${
                   isActive
-                    ? 'bg-[#FF6600] text-white'
-                    : 'text-neutral-400 hover:text-white hover:bg-white/5'
+                    ? 'bg-[#4D148C] text-white'
+                    : 'bg-[#F3F4F6] text-[#333333] hover:bg-[#E5E7EB]'
                 }`}
               >
                 {category}
@@ -249,7 +235,7 @@ export const OperationsGallery: React.FC = () => {
         </div>
       </div>
 
-      {/* Asymmetric Bento Gallery Grid (8 items on 'All') */}
+      {/* Asymmetric Gallery Grid (8 items on 'All') */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-5">
         {filteredItems.map((item, idx) => {
           const isWide = selectedCategory === 'All' && idx < 2;
@@ -258,52 +244,49 @@ export const OperationsGallery: React.FC = () => {
               key={item.id}
               type="button"
               onClick={() => setActiveIndex(idx)}
-              className={`group relative overflow-hidden rounded-2xl border border-white/10 bg-[#0d0d12] text-left transition-colors hover:border-[#FF6600]/60 focus:outline-none focus:ring-2 focus:ring-[#FF6600] cursor-pointer flex flex-col ${
+              className={`group relative overflow-hidden rounded border border-[#E5E7EB] bg-white text-left transition-all hover:shadow-md hover:border-[#4D148C] focus:outline-none focus:ring-2 focus:ring-[#4D148C] cursor-pointer flex flex-col ${
                 isWide ? 'lg:col-span-3' : 'lg:col-span-2'
               }`}
             >
-              {/* Visual Frame */}
               <div
-                className={`relative w-full overflow-hidden ${
+                className={`relative w-full overflow-hidden bg-[#1F2937] ${
                   isWide ? 'aspect-[16/9]' : 'aspect-[4/3]'
                 }`}
               >
                 {renderVisual(item)}
-                <div className="absolute inset-0 bg-gradient-to-t from-[#09090d] via-[#09090d]/25 to-transparent pointer-events-none" />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-black/15 to-transparent pointer-events-none" />
 
-                {/* Subtle top-right expand affordance */}
-                <span className="absolute top-3 right-3 w-8 h-8 rounded-lg bg-black/55 backdrop-blur-sm border border-white/15 flex items-center justify-center text-white/80 opacity-0 group-hover:opacity-100 transition-opacity">
+                <span className="absolute top-3 right-3 w-8 h-8 rounded bg-black/55 flex items-center justify-center text-white opacity-0 group-hover:opacity-100 transition-opacity">
                   <Maximize2 className="w-3.5 h-3.5" />
                 </span>
 
-                {/* Clean bottom index & location overlay */}
-                <div className="absolute bottom-3 left-4 right-4 flex items-center justify-between gap-2 text-[11px] font-semibold text-neutral-200">
-                  <span className="font-mono text-[#FF6600] tabular-nums">{item.indexLabel}</span>
-                  <span className="text-neutral-300 truncate flex items-center gap-1">
-                    <MapPin className="w-3 h-3 text-purple-300 shrink-0" />
+                <div className="absolute bottom-3 left-4 right-4 flex items-center justify-between gap-2 text-[11px] font-semibold text-white">
+                  <span className="font-mono text-[#FF8C42] font-bold tabular-nums">
+                    {item.indexLabel}
+                  </span>
+                  <span className="text-white/95 truncate flex items-center gap-1">
+                    <MapPin className="w-3 h-3 text-[#FF8C42] shrink-0" />
                     <span className="truncate">{item.location}</span>
                   </span>
                 </div>
               </div>
 
-              {/* Card Body */}
               <div className="p-5 flex-1 flex flex-col justify-between gap-4">
                 <div>
-                  <div className="text-[11px] font-semibold text-purple-300 uppercase tracking-wider mb-1.5">
+                  <div className="text-[11px] font-extrabold text-[#4D148C] uppercase tracking-wider mb-1.5">
                     {item.category}
                   </div>
-                  <h3 className="text-base font-bold text-white group-hover:text-[#FF6600] transition-colors leading-snug">
+                  <h3 className="text-base font-bold text-[#1F2937] group-hover:text-[#4D148C] transition-colors leading-snug">
                     {item.title}
                   </h3>
-                  <p className="text-xs text-neutral-400 mt-1.5 leading-relaxed">
+                  <p className="text-xs text-[#595959] mt-1.5 leading-relaxed">
                     {item.caption}
                   </p>
                 </div>
 
-                {/* Unboxed metadata footer */}
-                <div className="pt-3 border-t border-white/10 flex items-center justify-between gap-2 text-xs">
-                  <span className="text-neutral-400">{item.specLabel}</span>
-                  <span className="font-bold text-white tabular-nums text-right">
+                <div className="pt-3 border-t border-[#E5E7EB] flex items-center justify-between gap-2 text-xs">
+                  <span className="text-[#595959]">{item.specLabel}</span>
+                  <span className="font-bold text-[#1F2937] tabular-nums text-right">
                     {item.specValue}
                   </span>
                 </div>
@@ -313,29 +296,27 @@ export const OperationsGallery: React.FC = () => {
         })}
       </div>
 
-      {/* Fullscreen Lightbox Modal */}
+      {/* Lightbox Modal */}
       {activeItem && activeIndex !== null && (
         <div
-          className="fixed inset-0 z-50 bg-black/90 backdrop-blur-md flex items-center justify-center p-3 sm:p-6"
+          className="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6"
           role="dialog"
           aria-modal="true"
           aria-label={activeItem.title}
           onClick={() => setActiveIndex(null)}
         >
           <div
-            className="relative w-full max-w-4xl max-h-[92dvh] overflow-y-auto bg-[#0c0c10] border border-white/15 rounded-3xl shadow-2xl"
+            className="relative w-full max-w-4xl max-h-[92dvh] overflow-y-auto bg-white border border-[#E5E7EB] rounded-md shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
-            {/* Media viewport */}
             <div className="relative aspect-[16/9] w-full bg-black">
               {renderVisual(activeItem, true)}
-              <div className="absolute inset-0 bg-gradient-to-t from-[#0c0c10] via-transparent to-black/40 pointer-events-none" />
 
               <button
                 type="button"
                 onClick={() => setActiveIndex(null)}
                 aria-label="Close gallery preview"
-                className="absolute top-4 right-4 w-9 h-9 rounded-xl bg-black/65 hover:bg-black border border-white/20 text-white flex items-center justify-center cursor-pointer transition-colors"
+                className="absolute top-4 right-4 w-9 h-9 rounded bg-black/65 hover:bg-black text-white flex items-center justify-center cursor-pointer transition-colors"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -350,7 +331,7 @@ export const OperationsGallery: React.FC = () => {
                       )
                     }
                     aria-label="Previous image"
-                    className="absolute left-4 top-1/2 -translate-y-1/2 w-10 h-10 rounded-xl bg-black/65 hover:bg-black border border-white/20 text-white flex items-center justify-center cursor-pointer transition-colors"
+                    className="absolute left-4 top-1/2 -translate-y-1/2 w-10 h-10 rounded bg-black/65 hover:bg-black text-white flex items-center justify-center cursor-pointer transition-colors"
                   >
                     <ChevronLeft className="w-5 h-5" />
                   </button>
@@ -358,7 +339,7 @@ export const OperationsGallery: React.FC = () => {
                     type="button"
                     onClick={() => setActiveIndex((activeIndex + 1) % filteredItems.length)}
                     aria-label="Next image"
-                    className="absolute right-4 top-1/2 -translate-y-1/2 w-10 h-10 rounded-xl bg-black/65 hover:bg-black border border-white/20 text-white flex items-center justify-center cursor-pointer transition-colors"
+                    className="absolute right-4 top-1/2 -translate-y-1/2 w-10 h-10 rounded bg-black/65 hover:bg-black text-white flex items-center justify-center cursor-pointer transition-colors"
                   >
                     <ChevronRight className="w-5 h-5" />
                   </button>
@@ -366,45 +347,42 @@ export const OperationsGallery: React.FC = () => {
               )}
             </div>
 
-            {/* Caption & Specs */}
-            <div className="p-6 sm:p-8 space-y-5">
-              <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-neutral-400">
-                <div className="flex items-center gap-2 font-semibold">
-                  <span className="font-mono text-[#FF6600] tabular-nums">
-                    {activeItem.indexLabel} / 08
-                  </span>
-                  <span>·</span>
-                  <span className="text-purple-300 uppercase tracking-wider">
-                    {activeItem.category}
-                  </span>
-                  <span>·</span>
-                  <span>{activeItem.location}</span>
-                </div>
+            <div className="p-6 sm:p-8 space-y-5 text-[#333333]">
+              <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-[#595959]">
+                <span className="font-mono text-[#FF6200] font-bold tabular-nums">
+                  {activeItem.indexLabel} / 08
+                </span>
+                <span>•</span>
+                <span className="text-[#4D148C] uppercase tracking-wider font-bold">
+                  {activeItem.category}
+                </span>
+                <span>•</span>
+                <span>{activeItem.location}</span>
               </div>
 
               <div>
-                <h3 className="text-xl sm:text-2xl font-black text-white tracking-tight">
+                <h3 className="text-xl sm:text-2xl font-bold text-[#1F2937] tracking-tight">
                   {activeItem.title}
                 </h3>
-                <p className="text-sm text-neutral-300 mt-2 leading-relaxed max-w-3xl">
+                <p className="text-sm text-[#4B5563] mt-2 leading-relaxed max-w-3xl">
                   {activeItem.detailText}
                 </p>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 border-t border-white/10 text-xs">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 border-t border-[#E5E7EB] text-xs">
                 <div>
-                  <span className="text-neutral-500 uppercase tracking-wider font-semibold block">
+                  <span className="text-[#595959] uppercase tracking-wider font-bold block">
                     {activeItem.specLabel}
                   </span>
-                  <span className="text-white font-bold text-sm mt-0.5 block tabular-nums">
+                  <span className="text-[#1F2937] font-bold text-sm mt-0.5 block tabular-nums">
                     {activeItem.specValue}
                   </span>
                 </div>
                 <div>
-                  <span className="text-neutral-500 uppercase tracking-wider font-semibold block">
+                  <span className="text-[#595959] uppercase tracking-wider font-bold block">
                     {activeItem.secondarySpecLabel}
                   </span>
-                  <span className="text-white font-bold text-sm mt-0.5 block tabular-nums">
+                  <span className="text-[#1F2937] font-bold text-sm mt-0.5 block tabular-nums">
                     {activeItem.secondarySpecValue}
                   </span>
                 </div>

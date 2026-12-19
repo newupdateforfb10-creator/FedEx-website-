@@ -12,7 +12,7 @@ import {
   ArrowRight as ArrowIcon,
   ShieldCheck as ShieldIcon,
   UserPlus as SignUpIcon,
-  LogIn as LogInIcon
+  LogIn as LogInIcon,
 } from 'lucide-react';
 
 interface CustomerAuthModalProps {
@@ -24,7 +24,7 @@ interface CustomerAuthModalProps {
 export const CustomerAuthModal: React.FC<CustomerAuthModalProps> = ({
   isOpen,
   onClose,
-  initialMode = 'signin'
+  initialMode = 'signin',
 }) => {
   const { signUpCustomer, loginCustomer } = useAuth();
   const [mode, setMode] = useState<'signin' | 'signup'>(initialMode);
@@ -35,7 +35,6 @@ export const CustomerAuthModal: React.FC<CustomerAuthModalProps> = ({
     setSuccessMessage(null);
   }, [initialMode, isOpen]);
 
-  // Form states
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [fullName, setFullName] = useState('');
@@ -73,7 +72,7 @@ export const CustomerAuthModal: React.FC<CustomerAuthModalProps> = ({
         );
 
         if (res.success) {
-          setSuccessMessage('Account created successfully! Welcome to FedEx Global Logistics.');
+          setSuccessMessage('Account created successfully! Welcome to FedEx Logistics.');
           setTimeout(() => {
             onClose();
           }, 1200);
@@ -104,51 +103,50 @@ export const CustomerAuthModal: React.FC<CustomerAuthModalProps> = ({
     }
   };
 
+  const inputClass =
+    'w-full h-11 bg-white text-[#1F2937] placeholder-[#6B7280] rounded-[2px] pl-9 pr-3 text-xs border border-[#9CA3AF] focus:border-[#4D148C] focus:ring-1 focus:ring-[#4D148C] focus:outline-none';
+
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-md">
-      <div className="relative w-full max-w-md max-h-[92dvh] overflow-y-auto bg-[#0a0a0a] border border-white/10 rounded-2xl shadow-2xl text-neutral-200">
-        {/* Top Header Glow Accent */}
-        <div className="h-1.5 w-full bg-gradient-to-r from-purple-600 via-[#FF6600] to-emerald-500 sticky top-0 z-10" />
-
-        <div className="p-5 sm:p-6">
-          {/* Close Button */}
-          <button
-            onClick={onClose}
-            className="absolute top-3.5 right-3.5 w-10 h-10 flex items-center justify-center rounded-full text-neutral-400 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
-            aria-label="Close Modal"
-          >
-            <CloseIcon className="w-5 h-5" />
-          </button>
-
-          {/* Icon & Title */}
-          <div className="flex items-center gap-3 mb-4">
-            <div className="w-10 h-10 rounded-xl bg-[#4D148C]/30 border border-[#4D148C]/50 flex items-center justify-center text-[#FF6600]">
-              <ShieldIcon className="w-5 h-5" />
-            </div>
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-xs">
+      <div className="relative w-full max-w-md max-h-[92dvh] overflow-y-auto bg-white border border-[#E5E7EB] rounded-md shadow-2xl text-[#333333]">
+        {/* Authentic FedEx Purple Header Strip */}
+        <div className="bg-[#4D148C] text-white px-5 py-4 flex items-center justify-between sticky top-0 z-10">
+          <div className="flex items-center gap-2.5">
+            <ShieldIcon className="w-5 h-5 text-[#FF8C42] shrink-0" />
             <div>
-              <h2 className="text-lg font-bold text-white tracking-tight">
-                {mode === 'signin' ? 'Customer Sign In' : 'Create Customer Account'}
+              <h2 className="text-base font-bold leading-tight">
+                {mode === 'signin' ? 'Customer Sign In' : 'Create FedEx Account'}
               </h2>
-              <p className="text-xs text-neutral-400">
+              <p className="text-[11px] text-purple-200">
                 {mode === 'signin'
-                  ? 'Access your saved shipments & priority dispatch support'
-                  : 'Register for live tracking notifications & global dispatch'}
+                  ? 'Access saved shipments & dispatch support'
+                  : 'Register for tracking alerts & global dispatch'}
               </p>
             </div>
           </div>
 
+          <button
+            onClick={onClose}
+            className="w-9 h-9 flex items-center justify-center text-white hover:text-[#FF8C42] transition-colors cursor-pointer"
+            aria-label="Close Modal"
+          >
+            <CloseIcon className="w-5 h-5" />
+          </button>
+        </div>
+
+        <div className="p-5 sm:p-6">
           {/* Mode Switcher Tabs */}
-          <div className="grid grid-cols-2 gap-1 p-1 bg-white/5 rounded-xl border border-white/10 mb-5">
+          <div className="grid grid-cols-2 border border-[#E5E7EB] rounded-[2px] overflow-hidden mb-5">
             <button
               type="button"
               onClick={() => {
                 setMode('signin');
                 setErrorMessage(null);
               }}
-              className={`py-2 text-xs font-semibold rounded-lg transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
+              className={`py-2.5 text-xs font-extrabold uppercase tracking-wider transition-colors flex items-center justify-center gap-1.5 cursor-pointer ${
                 mode === 'signin'
-                  ? 'bg-[#FF6600] text-white shadow-md'
-                  : 'text-neutral-400 hover:text-white hover:bg-white/5'
+                  ? 'bg-[#FF6200] text-white'
+                  : 'bg-[#F3F4F6] text-[#333333] hover:bg-[#E5E7EB]'
               }`}
             >
               <LogInIcon className="w-3.5 h-3.5" />
@@ -160,10 +158,10 @@ export const CustomerAuthModal: React.FC<CustomerAuthModalProps> = ({
                 setMode('signup');
                 setErrorMessage(null);
               }}
-              className={`py-2 text-xs font-semibold rounded-lg transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
+              className={`py-2.5 text-xs font-extrabold uppercase tracking-wider transition-colors flex items-center justify-center gap-1.5 cursor-pointer ${
                 mode === 'signup'
-                  ? 'bg-[#4D148C] text-white shadow-md'
-                  : 'text-neutral-400 hover:text-white hover:bg-white/5'
+                  ? 'bg-[#4D148C] text-white'
+                  : 'bg-[#F3F4F6] text-[#333333] hover:bg-[#E5E7EB]'
               }`}
             >
               <SignUpIcon className="w-3.5 h-3.5" />
@@ -171,64 +169,62 @@ export const CustomerAuthModal: React.FC<CustomerAuthModalProps> = ({
             </button>
           </div>
 
-          {/* Success Banner */}
           {successMessage && (
-            <div className="mb-4 p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs flex items-center gap-2">
-              <CheckIcon className="w-4 h-4 shrink-0" />
+            <div className="mb-4 p-3 rounded bg-emerald-50 border border-emerald-200 border-l-4 border-l-emerald-600 text-emerald-800 text-xs font-semibold flex items-center gap-2">
+              <CheckIcon className="w-4 h-4 shrink-0 text-emerald-600" />
               <span>{successMessage}</span>
             </div>
           )}
 
-          {/* Error Banner */}
           {errorMessage && (
-            <div className="mb-4 p-3 rounded-xl bg-red-500/10 border border-red-500/30 text-red-400 text-xs flex items-center justify-between gap-2">
-              <span>{errorMessage}</span>
+            <div className="mb-4 p-3 rounded bg-rose-50 border border-rose-200 border-l-4 border-l-rose-600 text-rose-700 text-xs font-semibold">
+              {errorMessage}
             </div>
           )}
 
           <form onSubmit={handleSubmit} className="space-y-3.5">
             {mode === 'signup' && (
               <div>
-                <label className="block text-[11px] font-semibold text-neutral-300 mb-1">
-                  Full Name <span className="text-[#FF6600]">*</span>
+                <label className="block text-[11px] font-bold text-[#333333] mb-1">
+                  Full Name <span className="text-[#FF6200]">*</span>
                 </label>
                 <div className="relative">
-                  <UserIcon className="w-4 h-4 absolute left-3 top-2.5 text-neutral-500" />
+                  <UserIcon className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[#6B7280]" />
                   <input
                     type="text"
                     required
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
                     placeholder="e.g. Jonathan Vance"
-                    className="w-full bg-[#121212] text-white placeholder-neutral-600 rounded-xl pl-9 pr-3 py-2 text-xs border border-white/10 focus:border-[#FF6600] focus:ring-1 focus:ring-[#FF6600] focus:outline-none"
+                    className={inputClass}
                   />
                 </div>
               </div>
             )}
 
             <div>
-              <label className="block text-[11px] font-semibold text-neutral-300 mb-1">
-                Email Address <span className="text-[#FF6600]">*</span>
+              <label className="block text-[11px] font-bold text-[#333333] mb-1">
+                Email Address <span className="text-[#FF6200]">*</span>
               </label>
               <div className="relative">
-                <MailIcon className="w-4 h-4 absolute left-3 top-2.5 text-neutral-500" />
+                <MailIcon className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[#6B7280]" />
                 <input
                   type="email"
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="name@company.com"
-                  className="w-full bg-[#121212] text-white placeholder-neutral-600 rounded-xl pl-9 pr-3 py-2 text-xs border border-white/10 focus:border-[#FF6600] focus:ring-1 focus:ring-[#FF6600] focus:outline-none"
+                  className={inputClass}
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-[11px] font-semibold text-neutral-300 mb-1">
-                Password <span className="text-[#FF6600]">*</span>
+              <label className="block text-[11px] font-bold text-[#333333] mb-1">
+                Password <span className="text-[#FF6200]">*</span>
               </label>
               <div className="relative">
-                <LockIcon className="w-4 h-4 absolute left-3 top-2.5 text-neutral-500" />
+                <LockIcon className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[#6B7280]" />
                 <input
                   type="password"
                   required
@@ -236,7 +232,7 @@ export const CustomerAuthModal: React.FC<CustomerAuthModalProps> = ({
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••"
-                  className="w-full bg-[#121212] text-white placeholder-neutral-600 rounded-xl pl-9 pr-3 py-2 text-xs border border-white/10 focus:border-[#FF6600] focus:ring-1 focus:ring-[#FF6600] focus:outline-none font-mono"
+                  className={`${inputClass} font-mono`}
                 />
               </div>
             </div>
@@ -245,49 +241,49 @@ export const CustomerAuthModal: React.FC<CustomerAuthModalProps> = ({
               <>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-[11px] font-semibold text-neutral-300 mb-1">
+                    <label className="block text-[11px] font-bold text-[#333333] mb-1">
                       Phone Number
                     </label>
                     <div className="relative">
-                      <PhoneIcon className="w-3.5 h-3.5 absolute left-2.5 top-2.5 text-neutral-500" />
+                      <PhoneIcon className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-[#6B7280]" />
                       <input
                         type="text"
                         value={phone}
                         onChange={(e) => setPhone(e.target.value)}
                         placeholder="+1 (555) 019-2834"
-                        className="w-full bg-[#121212] text-white placeholder-neutral-600 rounded-xl pl-8 pr-2 py-2 text-xs border border-white/10 focus:border-[#FF6600] focus:ring-1 focus:ring-[#FF6600] focus:outline-none"
+                        className={inputClass}
                       />
                     </div>
                   </div>
                   <div>
-                    <label className="block text-[11px] font-semibold text-neutral-300 mb-1">
+                    <label className="block text-[11px] font-bold text-[#333333] mb-1">
                       Company
                     </label>
                     <div className="relative">
-                      <BuildingIcon className="w-3.5 h-3.5 absolute left-2.5 top-2.5 text-neutral-500" />
+                      <BuildingIcon className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-[#6B7280]" />
                       <input
                         type="text"
                         value={company}
                         onChange={(e) => setCompany(e.target.value)}
                         placeholder="Organization Name"
-                        className="w-full bg-[#121212] text-white placeholder-neutral-600 rounded-xl pl-8 pr-2 py-2 text-xs border border-white/10 focus:border-[#FF6600] focus:ring-1 focus:ring-[#FF6600] focus:outline-none"
+                        className={inputClass}
                       />
                     </div>
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-semibold text-neutral-300 mb-1">
+                  <label className="block text-[11px] font-bold text-[#333333] mb-1">
                     Default Delivery Address
                   </label>
                   <div className="relative">
-                    <MapPinIcon className="w-4 h-4 absolute left-3 top-2.5 text-neutral-500" />
+                    <MapPinIcon className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[#6B7280]" />
                     <input
                       type="text"
                       value={address}
                       onChange={(e) => setAddress(e.target.value)}
                       placeholder="Street, City, Country"
-                      className="w-full bg-[#121212] text-white placeholder-neutral-600 rounded-xl pl-9 pr-3 py-2 text-xs border border-white/10 focus:border-[#FF6600] focus:ring-1 focus:ring-[#FF6600] focus:outline-none"
+                      className={inputClass}
                     />
                   </div>
                 </div>
@@ -297,7 +293,7 @@ export const CustomerAuthModal: React.FC<CustomerAuthModalProps> = ({
             <button
               type="submit"
               disabled={loading}
-              className="w-full mt-2 py-3 px-4 min-h-[44px] bg-gradient-to-r from-[#FF6600] to-[#E05500] hover:from-[#E05500] hover:to-[#C04400] text-white text-sm sm:text-xs font-bold rounded-xl transition-all shadow-lg flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer"
+              className="w-full mt-2 py-3 px-4 min-h-[44px] bg-[#FF6200] hover:bg-[#E05600] text-white text-xs font-extrabold uppercase tracking-[0.12em] rounded-[2px] transition-colors flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer"
             >
               {loading ? (
                 <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />

@@ -47,7 +47,7 @@ export const ServicesFleet: React.FC = () => {
         coverage: '50 US States & Top Global Metros',
         limit: 'Up to 68 kg (150 lbs) per package',
         benefit: 'Earliest morning delivery commitment for critical medical, legal, and tech cargo.',
-        badge: 'Priority #1'
+        badge: 'Priority #1',
       },
       {
         name: 'FedEx Priority Overnight®',
@@ -55,7 +55,7 @@ export const ServicesFleet: React.FC = () => {
         coverage: 'Worldwide Door-to-Door Delivery',
         limit: 'Up to 68 kg (150 lbs)',
         benefit: 'Industry gold standard for urgent express documents and high-value parcels.',
-        badge: 'Most Popular'
+        badge: 'Most Popular',
       },
       {
         name: 'FedEx International Priority®',
@@ -63,8 +63,8 @@ export const ServicesFleet: React.FC = () => {
         coverage: '220+ Countries & Territories',
         limit: 'Customs cleared cargo up to 1,000 kg',
         benefit: 'Express air transport with integrated FedEx Trade Networks customs brokerage.',
-        badge: 'Global Express'
-      }
+        badge: 'Global Express',
+      },
     ],
     ground: [
       {
@@ -73,7 +73,7 @@ export const ServicesFleet: React.FC = () => {
         coverage: '100% of continental US business addresses',
         limit: 'Up to 68 kg (150 lbs) / 108" length',
         benefit: 'Cost-effective reliable ground delivery faster to more locations than competitors.',
-        badge: 'B2B Standard'
+        badge: 'B2B Standard',
       },
       {
         name: 'FedEx Home Delivery®',
@@ -81,8 +81,8 @@ export const ServicesFleet: React.FC = () => {
         coverage: 'Every US residential address',
         limit: 'Up to 68 kg (150 lbs)',
         benefit: 'Delivers 7 days a week directly to residential doorsteps with picture proof.',
-        badge: '7-Day Delivery'
-      }
+        badge: '7-Day Delivery',
+      },
     ],
     freight: [
       {
@@ -91,7 +91,7 @@ export const ServicesFleet: React.FC = () => {
         coverage: 'US, Canada, Mexico palletized freight',
         limit: 'Palletized cargo over 68 kg (150 lbs)',
         benefit: 'Direct highway intermodal fleet with air suspension for fragile heavy cargo.',
-        badge: 'Heavy LTL'
+        badge: 'Heavy LTL',
       },
       {
         name: 'FedEx Express Freight Air Crate',
@@ -99,8 +99,8 @@ export const ServicesFleet: React.FC = () => {
         coverage: 'Major airport hubs worldwide',
         limit: 'No upper weight limit for air pallets',
         benefit: 'Dedicated aircraft charter & priority cargo hold booking.',
-        badge: 'Air Pallets'
-      }
+        badge: 'Air Pallets',
+      },
     ],
     custom: [
       {
@@ -109,7 +109,7 @@ export const ServicesFleet: React.FC = () => {
         coverage: 'Global Precision Temperature Control',
         limit: '-80°C Cryogenic to +25°C Ambient',
         benefit: 'Temperature monitored GPS telemetry with continuous re-icing and active thermal insulation.',
-        badge: 'Pharma & Bio'
+        badge: 'Pharma & Bio',
       },
       {
         name: 'FedEx White Glove Services®',
@@ -117,103 +117,101 @@ export const ServicesFleet: React.FC = () => {
         coverage: 'North America & Europe Luxury Retail',
         limit: 'Unpack, Position & Debris Removal',
         benefit: 'Two-person uniformed technician delivery team for delicate high-value art and electronics.',
-        badge: 'White Glove'
-      }
-    ]
+        badge: 'White Glove',
+      },
+    ],
   };
 
   return (
-    <div className="bg-[#0a0a0c] rounded-3xl p-6 sm:p-8 border border-purple-900/30 shadow-2xl space-y-6 relative overflow-hidden">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-white/10">
-        <div>
-          <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#FF6600] mb-1.5 flex items-center gap-1.5">
-            <Layers className="w-3.5 h-3.5 text-[#FF6600]" />
-            <span>Service Capabilities</span>
-          </p>
-          <h3 className="text-xl sm:text-2xl font-black text-white tracking-tight">
-            FedEx Express, Ground & Special Logistics Fleet
-          </h3>
-          <p className="text-xs sm:text-sm text-neutral-400 mt-1">
-            Choose from overnight air express, 7-day ground delivery, heavy LTL freight, and temperature-controlled cold chain logistics.
-          </p>
-        </div>
+    <div className="bg-white rounded-md p-5 sm:p-8 border border-[#E5E7EB] shadow-sm space-y-6">
+      <div className="pb-6 border-b border-[#E5E7EB]">
+        <p className="text-xs font-extrabold uppercase tracking-[0.14em] text-[#FF6200] mb-1.5 flex items-center gap-1.5">
+          <Layers className="w-3.5 h-3.5" />
+          <span>Service Capabilities</span>
+        </p>
+        <h3 className="text-xl sm:text-2xl font-bold text-[#1F2937] tracking-tight">
+          FedEx Express, Ground & Special Logistics Fleet
+        </h3>
+        <p className="text-xs sm:text-sm text-[#595959] mt-1">
+          Choose from overnight air express, 7-day ground delivery, heavy LTL freight, and temperature-controlled cold chain logistics.
+        </p>
       </div>
 
       {/* Tabs */}
-      <div className="flex flex-wrap gap-2 border-b border-white/10 pb-4">
+      <div className="flex flex-wrap gap-2 border-b border-[#E5E7EB] pb-4">
         {[
           { id: 'express', label: 'Air Express', icon: Plane },
           { id: 'ground', label: 'Ground Overland', icon: Truck },
           { id: 'freight', label: 'Heavy Freight', icon: Layers },
-          { id: 'custom', label: 'Custom Critical & Cold Chain', icon: Snowflake }
+          { id: 'custom', label: 'Custom Critical & Cold Chain', icon: Snowflake },
         ].map((t) => {
           const Icon = t.icon;
           const isAct = activeTab === t.id;
           return (
             <button
               key={t.id}
-              onClick={() => setActiveTab(t.id as any)}
-              className={`px-4 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center gap-2 cursor-pointer ${
+              onClick={() => setActiveTab(t.id as 'express' | 'ground' | 'freight' | 'custom')}
+              className={`px-4 py-2.5 rounded-[2px] text-xs font-bold transition-colors flex items-center gap-2 cursor-pointer ${
                 isAct
-                  ? 'bg-[#4D148C] text-white border border-purple-400/50 shadow-lg shadow-purple-900/30'
-                  : 'bg-neutral-900/60 text-neutral-400 hover:bg-neutral-900 hover:text-white border border-white/5'
+                  ? 'bg-[#4D148C] text-white'
+                  : 'bg-[#F3F4F6] text-[#333333] hover:bg-[#E5E7EB]'
               }`}
             >
-              <Icon className={`w-4 h-4 ${isAct ? 'text-[#FF6600]' : 'text-neutral-400'}`} />
+              <Icon className={`w-4 h-4 ${isAct ? 'text-[#FF8C42]' : 'text-[#4D148C]'}`} />
               <span>{t.label}</span>
             </button>
           );
         })}
       </div>
 
-      {/* Active Service Category Photo Banner */}
-      <div className="relative h-48 sm:h-56 w-full rounded-2xl overflow-hidden border border-white/10">
+      {/* Service Photo Banner */}
+      <div className="relative h-48 sm:h-56 w-full rounded overflow-hidden border border-[#E5E7EB]">
         <img
           src={SERVICE_BANNERS[activeTab].image}
           alt={SERVICE_BANNERS[activeTab].alt}
           referrerPolicy="no-referrer"
           className={`w-full h-full object-cover ${SERVICE_BANNERS[activeTab].position}`}
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#09090d] via-[#09090d]/50 to-transparent pointer-events-none" />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/35 to-transparent pointer-events-none" />
         <div className="absolute bottom-4 left-5 right-5 max-w-2xl">
-          <h4 className="text-lg sm:text-xl font-black text-white leading-snug">
+          <h4 className="text-lg sm:text-xl font-bold text-white leading-snug">
             {SERVICE_BANNERS[activeTab].title}
           </h4>
-          <p className="text-xs text-neutral-200 mt-1 leading-relaxed">
+          <p className="text-xs text-white/90 mt-1 leading-relaxed">
             {SERVICE_BANNERS[activeTab].subtitle}
           </p>
         </div>
       </div>
 
-      {/* Grid of cards */}
+      {/* Cards Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         {SERVICES[activeTab].map((svc, idx) => (
           <div
             key={idx}
-            className="bg-neutral-900/60 p-5 rounded-2xl border border-white/10 hover:border-purple-500/40 transition-all flex flex-col justify-between group space-y-4"
+            className="bg-[#F9FAFB] p-5 rounded border border-[#E5E7EB] hover:border-[#4D148C] transition-colors flex flex-col justify-between space-y-4"
           >
             <div>
               <div className="flex flex-wrap items-center justify-between gap-2 mb-3 text-[11px]">
-                <span className="uppercase font-bold tracking-wider text-[#FF6600]">
+                <span className="uppercase font-extrabold tracking-wider text-[#FF6200]">
                   {svc.badge}
                 </span>
-                <span className="text-purple-300 font-semibold flex items-center gap-1 tabular-nums">
-                  <Clock className="w-3.5 h-3.5 text-[#FF6600]" />
+                <span className="text-[#4D148C] font-bold flex items-center gap-1 tabular-nums">
+                  <Clock className="w-3.5 h-3.5 text-[#FF6200]" />
                   <span>{svc.speed}</span>
                 </span>
               </div>
 
-              <h4 className="text-base font-extrabold text-white group-hover:text-[#FF6600] transition-colors mb-2">
-                {svc.name}
-              </h4>
-              <p className="text-xs text-neutral-300 leading-relaxed mb-4">
-                {svc.benefit}
-              </p>
+              <h4 className="text-base font-bold text-[#1F2937] mb-2">{svc.name}</h4>
+              <p className="text-xs text-[#4B5563] leading-relaxed mb-4">{svc.benefit}</p>
             </div>
 
-            <div className="pt-3 border-t border-white/10 text-[11px] space-y-1 text-neutral-400">
-              <p><strong className="text-neutral-200">Coverage:</strong> {svc.coverage}</p>
-              <p><strong className="text-neutral-200">Weight Allowance:</strong> {svc.limit}</p>
+            <div className="pt-3 border-t border-[#E5E7EB] text-[11px] space-y-1 text-[#595959]">
+              <p>
+                <strong className="text-[#1F2937]">Coverage:</strong> {svc.coverage}
+              </p>
+              <p>
+                <strong className="text-[#1F2937]">Weight Allowance:</strong> {svc.limit}
+              </p>
             </div>
           </div>
         ))}

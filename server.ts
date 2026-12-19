@@ -35,6 +35,7 @@ import {
   deleteAdmin,
   deleteShipment,
   ensureInitialSeed,
+  generateUniqueTrackingNumber,
   getAdminByEmail,
   getAdminById,
   getAdminBySlug,
@@ -959,6 +960,15 @@ async function startServer() {
       res.json({ shipment });
     } catch (err) {
       res.status(500).json({ error: getSafeErrorMessage(err, 'Failed to load shipment.') });
+    }
+  });
+
+  app.post('/api/admin/tracking/generate', requireAdmin, async (_req: AuthedRequest, res: Response) => {
+    try {
+      const trackingNumber = await generateUniqueTrackingNumber('FDX');
+      res.json({ trackingNumber });
+    } catch (err) {
+      res.status(500).json({ error: getSafeErrorMessage(err, 'Failed to generate unique tracking number.') });
     }
   });
 

@@ -15,7 +15,11 @@ import {
   CloudUpload
 } from 'lucide-react';
 import { ShipmentStatus } from '../../types';
-import { createShipment, uploadShipmentImage } from '../../services/shipmentService';
+import {
+  createShipment,
+  requestUniqueTrackingNumber,
+  uploadShipmentImage,
+} from '../../services/shipmentService';
 
 interface CreateShipmentProps {
   onShipmentCreated: (shipmentId: string) => void;
@@ -66,12 +70,22 @@ export const CreateShipment: React.FC<CreateShipmentProps> = ({
   const [notes, setNotes] = useState('Priority air cargo consignment.');
 
   const [submitting, setSubmitting] = useState(false);
+  const [generatingTracking, setGeneratingTracking] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
-  const generateAutoTrackingNumber = () => {
-    const randomDigits = Math.floor(1000 + Math.random() * 9000);
-    const randomSuffix = Math.floor(100 + Math.random() * 900);
-    setTrackingNumber(`FDX-${randomDigits}-${randomSuffix}`);
+  const generateAutoTrackingNumber = async () => {
+    setGeneratingTracking(true);
+    setErrorMsg(null);
+    try {
+      const uniqueCode = await requestUniqueTrackingNumber();
+      setTrackingNumber(uniqueCode);
+    } catch (err) {
+      setErrorMsg(
+        err instanceof Error ? err.message : 'Unable to generate a unique tracking ID right now.'
+      );
+    } finally {
+      setGeneratingTracking(false);
+    }
   };
 
   const handleImageFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -189,18 +203,23 @@ export const CreateShipment: React.FC<CreateShipmentProps> = ({
                   type="text"
                   value={trackingNumber}
                   onChange={(e) => setTrackingNumber(e.target.value.toUpperCase())}
-                  placeholder="e.g. FDX-9921-US"
-                  className="flex-1 min-w-0 bg-[#050505] border border-white/10 text-white placeholder-neutral-500 rounded-xl px-3.5 py-2.5 text-sm font-mono font-bold focus:outline-none focus:border-[#FF6600] uppercase"
+                  placeholder="e.g. FDX748291036452"
+                  className="flex-1 min-w-0 bg-[#050505] border border-white/10 text-white placeholder-neutral-500 rounded-xl px-3.5 py-2.5 text-sm font-mono font-bold tracking-wider focus:outline-none focus:border-[#FF6600] uppercase"
                   required
                 />
                 <button
                   type="button"
                   onClick={generateAutoTrackingNumber}
-                  className="px-4 py-2.5 min-h-[42px] bg-[#4D148C] hover:bg-[#5f1ca8] text-white font-bold text-xs rounded-xl shrink-0 transition-colors cursor-pointer"
+                  disabled={generatingTracking}
+                  className="px-4 py-2.5 min-h-[42px] bg-[#4D148C] hover:bg-[#5f1ca8] disabled:opacity-60 text-white font-bold text-xs rounded-xl shrink-0 transition-colors cursor-pointer inline-flex items-center justify-center gap-1.5"
                 >
-                  Auto Generate
+                  {generatingTracking && <RefreshCw className="w-3.5 h-3.5 animate-spin" />}
+                  <span>{generatingTracking ? 'Generating...' : 'Auto Generate'}</span>
                 </button>
               </div>
+              <p className="text-[11px] text-neutral-400 mt-1.5">
+                Format: <span className="font-mono text-neutral-300">FDX</span> prefix + 12 unique random digits (never repeated).
+              </p>
             </div>
 
             <div>

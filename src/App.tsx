@@ -8,6 +8,7 @@ import { AuthProvider, useAuth } from './context/AuthContext';
 import { Header } from './components/Header';
 import { Footer } from './components/Footer';
 import { CustomerTracking } from './components/CustomerTracking';
+import { TrackingResultsPage } from './components/TrackingResultsPage';
 import { AdminLogin } from './components/admin/AdminLogin';
 import { AdminSidebar } from './components/admin/AdminSidebar';
 import { AdminDashboard } from './components/admin/AdminDashboard';
@@ -418,28 +419,56 @@ function MainAppContent() {
     );
   }
 
+  const isTrackingResultsRoute =
+    /^\/track\/[^/?#]+/i.test(currentPath) ||
+    (currentPath === '/' && Boolean(new URLSearchParams(window.location.search).get('tracking')));
+
   // Public Customer Tracking Portal (normal clean URLs)
   return (
-    <div className="min-h-screen bg-[#050505] text-neutral-200 flex flex-col justify-between font-sans relative">
+    <div className="min-h-screen bg-[#F7F7F7] text-[#333333] flex flex-col justify-between font-sans relative">
       <div>
-        <Header onGoHome={() => navigateTo('/')} />
-
-        <CustomerTracking
-          initialTrackingNumber={customerTrackingNum}
-          onSearchSubmitted={(trk) => {
-            setCustomerTrackingNum(trk);
-            const clean = trk.trim().toUpperCase();
-            if (clean) {
-              window.history.pushState({}, '', `/track/${encodeURIComponent(clean)}`);
-              setCurrentPath(`/track/${encodeURIComponent(clean)}`);
-            }
+        <Header
+          onGoHome={() => {
+            setCustomerTrackingNum('');
+            navigateTo('/');
           }}
         />
+
+        {isTrackingResultsRoute ? (
+          <TrackingResultsPage
+            trackingNumber={customerTrackingNum || parseCustomerTrackingFromUrl()}
+            onTrackAnother={(trk) => {
+              const clean = trk.trim().toUpperCase();
+              if (!clean) return;
+              setCustomerTrackingNum(clean);
+              window.history.pushState({}, '', `/track/${encodeURIComponent(clean)}`);
+              setCurrentPath(`/track/${encodeURIComponent(clean)}`);
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+            onBackHome={() => {
+              setCustomerTrackingNum('');
+              navigateTo('/');
+            }}
+          />
+        ) : (
+          <CustomerTracking
+            onSearchSubmitted={(trk) => {
+              const clean = trk.trim().toUpperCase();
+              if (!clean) return;
+              setCustomerTrackingNum(clean);
+              window.history.pushState({}, '', `/track/${encodeURIComponent(clean)}`);
+              setCurrentPath(`/track/${encodeURIComponent(clean)}`);
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+          />
+        )}
       </div>
 
       <Footer
-        onGoHome={() => navigateTo('/')}
-        onGoToAdmin={() => navigateTo(superAdminBasePath)}
+        onGoHome={() => {
+          setCustomerTrackingNum('');
+          navigateTo('/');
+        }}
       />
 
       <LiveChatWidget />

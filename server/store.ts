@@ -55,6 +55,7 @@ const KEYS = {
   deliveryPrefs: 'fedex:delivery_prefs',
   seeded: 'fedex:meta:seeded',
   supportContact: 'fedex:meta:support_contact',
+  issuedTrackingNumbers: 'fedex:issued_tracking_numbers',
 };
 
 export const DEFAULT_SUPPORT_CONTACT: SupportContact = {
@@ -65,6 +66,7 @@ export const DEFAULT_SUPPORT_CONTACT: SupportContact = {
 // In-memory fallback store used when Upstash Redis env vars are not configured yet
 const memHashes = new Map<string, Map<string, string>>();
 const memStrings = new Map<string, string>();
+const memSets = new Map<string, Set<string>>();
 
 let cachedRedis: Redis | null = null;
 let cachedRedisSig = '';
@@ -207,6 +209,51 @@ async function delKey(key: string): Promise<void> {
   memStrings.delete(key);
 }
 
+async function sAdd(setKey: string, member: string): Promise<boolean> {
+  const redis = getRedis();
+  if (redis) {
+    const added = await redis.sadd(setKey, member);
+    return Number(added) === 1;
+  }
+  let set = memSets.get(setKey);
+  if (!set) {
+    set = new Set<string>();
+    memSets.set(setKey, set);
+  }
+  if (set.has(member)) return false;
+  set.add(member);
+  return true;
+}
+
+async function sIsMember(setKey: string, member: string): Promise<boolean> {
+  const redis = getRedis();
+  if (redis) {
+    const result = await redis.sismember(setKey, member);
+    return Number(result) === 1;
+  }
+  const set = memSets.get(setKey);
+  return set ? set.has(member) : false;
+}
+
+export async function generateUniqueTrackingNumber(prefix = 'FDX'): Promise<string> {
+  const cleanPrefix = prefix.trim().toUpperCase().replace(/[^A-Z0-9]/g, '') || 'FDX';
+  for (let attempt = 0; attempt < 25; attempt++) {
+    // 12 cryptographically random digits (100000000000 .. 999999999999)
+    const digits = crypto.randomInt(100_000_000_000, 1_000_000_000_000).toString();
+    const candidate = `${cleanPrefix}${digits}`;
+    const existingId = await hGetRaw(KEYS.trackingIndex, candidate);
+    if (existingId) {
+      await sAdd(KEYS.issuedTrackingNumbers, candidate);
+      continue;
+    }
+    const reserved = await sAdd(KEYS.issuedTrackingNumbers, candidate);
+    if (reserved) {
+      return candidate;
+    }
+  }
+  throw new Error('Unable to generate a unique tracking number. Please try again.');
+}
+
 function generateId(prefix: string): string {
   return `${prefix}-${Date.now().toString(36)}-${crypto.randomBytes(4).toString('hex')}`;
 }
@@ -300,6 +347,7 @@ export async function seedSampleShipments(force = false): Promise<{ added: numbe
 
     await hSet(KEYS.shipments, id, shipment);
     await hSet(KEYS.trackingIndex, cleanTracking, id);
+    await sAdd(KEYS.issuedTrackingNumbers, cleanTracking);
     await setJson(`${KEYS.historyPrefix}${id}`, history);
     added++;
   }
@@ -378,13 +426,15 @@ function formatDateAndTime(isoDate: string): { date: string; time: string } {
 }
 
 export async function createShipment(input: Omit<Shipment, 'id' | 'createdAt' | 'updatedAt' | 'history'> & { createdBy?: string }): Promise<Shipment> {
-  const cleanTracking = input.trackingNumber.trim().toUpperCase();
-  if (!cleanTracking) {
-    throw new Error('Tracking number is required.');
-  }
+  const rawTracking = (input.trackingNumber || '').trim().toUpperCase();
+  const cleanTracking = rawTracking || (await generateUniqueTrackingNumber('FDX'));
+
   const existingId = await hGetRaw(KEYS.trackingIndex, cleanTracking);
   if (existingId) {
     throw new Error(`Tracking number "${cleanTracking}" already exists.`);
+  }
+  if (rawTracking && (await sIsMember(KEYS.issuedTrackingNumbers, cleanTracking))) {
+    throw new Error(`Tracking number "${cleanTracking}" was already issued previously and cannot be reused.`);
   }
 
   const now = new Date().toISOString();
@@ -434,6 +484,7 @@ export async function createShipment(input: Omit<Shipment, 'id' | 'createdAt' | 
 
   await hSet(KEYS.shipments, id, shipment);
   await hSet(KEYS.trackingIndex, cleanTracking, id);
+  await sAdd(KEYS.issuedTrackingNumbers, cleanTracking);
   await setJson(`${KEYS.historyPrefix}${id}`, [initialEvent]);
 
   return { ...shipment, history: [initialEvent] };
@@ -450,8 +501,12 @@ export async function updateShipment(id: string, patch: Partial<Shipment>): Prom
     if (conflictId && conflictId !== id) {
       throw new Error(`Tracking number "${candidate}" is already assigned to another shipment.`);
     }
+    if (await sIsMember(KEYS.issuedTrackingNumbers, candidate)) {
+      throw new Error(`Tracking number "${candidate}" was already issued previously and cannot be reused.`);
+    }
     await hDel(KEYS.trackingIndex, existing.trackingNumber);
     await hSet(KEYS.trackingIndex, candidate, id);
+    await sAdd(KEYS.issuedTrackingNumbers, candidate);
     nextTracking = candidate;
   }
 
