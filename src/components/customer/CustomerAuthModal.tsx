@@ -104,11 +104,11 @@ export const CustomerAuthModal: React.FC<CustomerAuthModalProps> = ({
   };
 
   const inputClass =
-    'w-full h-11 bg-white text-[#1F2937] placeholder-[#6B7280] rounded-[2px] pl-9 pr-3 text-xs border border-[#9CA3AF] focus:border-[#4D148C] focus:ring-1 focus:ring-[#4D148C] focus:outline-none';
+    'w-full h-12 bg-white text-[#1F2937] placeholder-[#6B7280] rounded-none pl-9 pr-3 text-sm border border-[#767676] focus:border-[#4D148C] focus:ring-1 focus:ring-[#4D148C] focus:outline-none';
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-xs">
-      <div className="relative w-full max-w-md max-h-[92dvh] overflow-y-auto bg-white border border-[#E5E7EB] rounded-md shadow-2xl text-[#333333]">
+      <div className="relative w-full max-w-md max-h-[92dvh] overflow-y-auto bg-white border border-[#E5E7EB] rounded-none shadow-2xl text-[#333333]">
         {/* Authentic FedEx Purple Header Strip */}
         <div className="bg-[#4D148C] text-white px-5 py-4 flex items-center justify-between sticky top-0 z-10">
           <div className="flex items-center gap-2.5">

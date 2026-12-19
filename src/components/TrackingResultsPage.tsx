@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import {
   ArrowLeft,
-  Search,
   MapPin,
   Calendar,
   Clock,
@@ -91,7 +90,7 @@ export const TrackingResultsPage: React.FC<TrackingResultsPageProps> = ({
             <button
               type="button"
               onClick={onBackHome}
-              className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#4D148C] hover:text-[#3A0F6B] transition-colors cursor-pointer shrink-0 min-h-[40px]"
+              className="inline-flex items-center gap-1.5 text-sm font-bold text-[#007AB7] hover:underline transition-colors cursor-pointer shrink-0 min-h-[40px]"
             >
               <ArrowLeft className="w-4 h-4" />
               <span>Back to Home</span>
@@ -102,23 +101,20 @@ export const TrackingResultsPage: React.FC<TrackingResultsPageProps> = ({
             </span>
           </div>
 
-          <form onSubmit={handleSubmit} className="flex w-full md:w-auto md:min-w-[440px]">
-            <div className="relative flex-1 min-w-0">
-              <Search className="w-5 h-5 text-[#4D148C] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-              <input
-                type="text"
-                autoComplete="off"
-                value={searchInput}
-                onChange={(e) => setSearchInput(e.target.value)}
-                placeholder="Enter another tracking ID"
-                aria-label="Track another shipment ID"
-                className="w-full h-12 sm:h-[52px] bg-[#F9FAFB] border-2 border-[#CBD5E1] border-r-0 rounded-l-[3px] pl-11 pr-3 text-sm sm:text-base font-mono font-bold text-[#111827] placeholder-[#6B7280] uppercase tracking-wider focus:outline-none focus:bg-white focus:border-[#4D148C] focus:ring-2 focus:ring-[#4D148C]/15"
-              />
-            </div>
+          <form onSubmit={handleSubmit} className="flex w-full md:w-auto md:min-w-[460px]">
+            <input
+              type="text"
+              autoComplete="off"
+              value={searchInput}
+              onChange={(e) => setSearchInput(e.target.value)}
+              placeholder="TRACKING ID"
+              aria-label="Track another shipment ID"
+              className="flex-1 min-w-0 h-14 bg-white border border-[#767676] border-r-0 rounded-none px-4 text-base font-medium text-[#111827] placeholder-[#6B7280] placeholder:italic uppercase tracking-wider focus:outline-none focus:border-[#4D148C] focus:ring-2 focus:ring-inset focus:ring-[#4D148C]/20"
+            />
             <button
               type="submit"
               disabled={loading}
-              className="h-12 sm:h-[52px] px-6 sm:px-7 bg-[#FF6200] hover:bg-[#E05600] text-white text-xs sm:text-sm font-extrabold uppercase tracking-[0.12em] rounded-r-[3px] transition-colors disabled:opacity-60 cursor-pointer shrink-0"
+              className="h-14 px-7 sm:px-8 bg-[#FF6200] hover:bg-[#E05600] text-white text-xs sm:text-sm font-bold uppercase tracking-[0.12em] rounded-none transition-colors disabled:opacity-60 cursor-pointer shrink-0"
             >
               Track
             </button>

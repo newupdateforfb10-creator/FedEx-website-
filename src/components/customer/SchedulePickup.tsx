@@ -66,10 +66,10 @@ export const SchedulePickup: React.FC = () => {
   };
 
   const inputClass =
-    'w-full h-11 bg-white border border-[#9CA3AF] rounded-[2px] px-3 text-xs text-[#1F2937] placeholder-[#6B7280] focus:outline-none focus:border-[#4D148C] focus:ring-1 focus:ring-[#4D148C]';
+    'w-full h-12 bg-white border border-[#767676] rounded-none px-3.5 text-sm text-[#1F2937] placeholder-[#6B7280] focus:outline-none focus:border-[#4D148C] focus:ring-1 focus:ring-[#4D148C]';
 
   return (
-    <div className="bg-white rounded-md p-5 sm:p-8 border border-[#E5E7EB] border-t-4 border-t-[#FF6200] shadow-sm space-y-6">
+    <div className="bg-white rounded-none p-5 sm:p-8 border border-[#E5E7EB] border-t-4 border-t-[#4D148C] space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-[#E5E7EB]">
         <div>
           <div className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-[0.14em] text-[#FF6200] mb-1.5">

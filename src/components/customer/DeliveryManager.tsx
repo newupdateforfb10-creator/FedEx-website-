@@ -74,14 +74,14 @@ export const DeliveryManager: React.FC = () => {
   };
 
   return (
-    <div className="bg-white rounded-md p-5 sm:p-8 border border-[#E5E7EB] shadow-sm space-y-6">
+    <div className="bg-white rounded-none p-5 sm:p-8 border border-[#E5E7EB] space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-[#E5E7EB]">
         <div>
           <div className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-[0.14em] text-[#4D148C] mb-1.5">
             <Settings2 className="w-4 h-4 text-[#FF6200]" />
             <span>Customer Delivery Controls</span>
           </div>
-          <h3 className="text-xl sm:text-2xl font-bold text-[#1F2937] tracking-tight">
+          <h3 className="text-xl sm:text-2xl font-light text-[#333333] tracking-tight">
             FedEx Delivery Manager Customization
           </h3>
           <p className="text-xs sm:text-sm text-[#595959] mt-1">
@@ -89,16 +89,16 @@ export const DeliveryManager: React.FC = () => {
           </p>
         </div>
 
-        <div className="bg-[#FFF7ED] border border-[#FED7AA] px-4 py-2 rounded inline-flex items-center gap-2 text-xs font-bold text-[#C2410C] self-start sm:self-auto shrink-0">
+        <div className="bg-[#FFF7ED] border border-[#FED7AA] px-4 py-2 rounded-none inline-flex items-center gap-2 text-xs font-bold text-[#C2410C] self-start sm:self-auto shrink-0">
           <ShieldCheck className="w-4 h-4 text-[#FF6200] shrink-0" />
           <span>Sent Directly to Dispatch</span>
         </div>
       </div>
 
       <form onSubmit={handleSave} className="space-y-6">
-        <div className="bg-[#F9FAFB] p-4 rounded border border-[#E5E7EB] flex flex-col sm:flex-row sm:items-center gap-3">
-          <label className="text-xs font-extrabold text-[#333333] uppercase tracking-wider shrink-0">
-            Tracking Number:
+        <div className="space-y-1.5">
+          <label className="block text-sm font-semibold text-[#333333]">
+            Tracking Number *
           </label>
           <input
             type="text"
@@ -106,7 +106,7 @@ export const DeliveryManager: React.FC = () => {
             value={trackingNumber}
             onChange={(e) => setTrackingNumber(e.target.value.toUpperCase())}
             placeholder="Enter your tracking number"
-            className="flex-1 h-11 bg-white border border-[#9CA3AF] rounded-[2px] px-3.5 text-xs font-mono font-bold text-[#1F2937] focus:outline-none focus:border-[#4D148C] focus:ring-1 focus:ring-[#4D148C]"
+            className="w-full h-12 bg-white border border-[#767676] rounded-none px-4 text-sm font-mono font-bold text-[#1F2937] focus:outline-none focus:border-[#4D148C] focus:ring-1 focus:ring-[#4D148C]"
             required
           />
         </div>

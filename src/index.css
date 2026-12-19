@@ -2,14 +2,14 @@
 
 @layer base {
   html {
-    background-color: #F7F7F7;
+    background-color: #FFFFFF;
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
     overflow-x: clip;
   }
 
   body {
-    background-color: #F7F7F7;
+    background-color: #FFFFFF;
     color: #333333;
     font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
     overflow-x: clip;
@@ -81,3 +81,27 @@
     background: #4D148C;
   }
 }
+
+@keyframes fedexProgress {
+  0% {
+    width: 0%;
+  }
+  45% {
+    width: 68%;
+  }
+  100% {
+    width: 100%;
+  }
+}
+
+@keyframes fedexFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+

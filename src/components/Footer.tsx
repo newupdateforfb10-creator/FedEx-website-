@@ -4,9 +4,10 @@ import { useAuth } from '../context/AuthContext';
 
 interface FooterProps {
   onGoHome: () => void;
+  onNavigate: (path: string) => void;
 }
 
-export const Footer: React.FC<FooterProps> = ({ onGoHome }) => {
+export const Footer: React.FC<FooterProps> = ({ onGoHome, onNavigate }) => {
   const { appConfig } = useAuth();
 
   const supportPhone = appConfig.supportContact?.phone?.trim() || '1-800-GO-FEDEX';
@@ -59,23 +60,35 @@ export const Footer: React.FC<FooterProps> = ({ onGoHome }) => {
               Our Company
             </h4>
             <ul className="space-y-2.5 text-xs text-[#333333]">
-              <li className="hover:text-[#4D148C] hover:underline transition-colors cursor-pointer">
-                FedEx First Overnight
+              <li>
+                <button type="button" onClick={() => onNavigate('/services')} className="hover:text-[#4D148C] hover:underline transition-colors cursor-pointer text-left">
+                  Express & Freight Services
+                </button>
               </li>
-              <li className="hover:text-[#4D148C] hover:underline transition-colors cursor-pointer">
-                FedEx Priority Overnight
+              <li>
+                <button type="button" onClick={() => onNavigate('/rates')} className="hover:text-[#4D148C] hover:underline transition-colors cursor-pointer text-left">
+                  Rates & Transit Times
+                </button>
               </li>
-              <li className="hover:text-[#4D148C] hover:underline transition-colors cursor-pointer">
-                FedEx International Priority
+              <li>
+                <button type="button" onClick={() => onNavigate('/pickup')} className="hover:text-[#4D148C] hover:underline transition-colors cursor-pointer text-left">
+                  Schedule a Pickup
+                </button>
               </li>
-              <li className="hover:text-[#4D148C] hover:underline transition-colors cursor-pointer">
-                Custom Critical ColdChain
+              <li>
+                <button type="button" onClick={() => onNavigate('/delivery')} className="hover:text-[#4D148C] hover:underline transition-colors cursor-pointer text-left">
+                  FedEx Delivery Manager
+                </button>
               </li>
-              <li className="hover:text-[#4D148C] hover:underline transition-colors cursor-pointer">
-                FedEx Express Freight
+              <li>
+                <button type="button" onClick={() => onNavigate('/locations')} className="hover:text-[#4D148C] hover:underline transition-colors cursor-pointer text-left">
+                  Global Hub Locations
+                </button>
               </li>
-              <li className="hover:text-[#4D148C] hover:underline transition-colors cursor-pointer">
-                Trade Networks Customs
+              <li>
+                <button type="button" onClick={() => onNavigate('/customs')} className="hover:text-[#4D148C] hover:underline transition-colors cursor-pointer text-left">
+                  Trade Networks Customs
+                </button>
               </li>
             </ul>
           </div>

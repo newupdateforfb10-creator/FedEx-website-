@@ -48,14 +48,14 @@ export const RateCalculator: React.FC = () => {
       : '2 - 3 Business Days';
 
   return (
-    <div className="bg-white rounded-md p-5 sm:p-8 border border-[#E5E7EB] border-t-4 border-t-[#4D148C] shadow-sm space-y-6">
+    <div className="bg-white rounded-none p-5 sm:p-8 border border-[#E5E7EB] border-t-4 border-t-[#4D148C] space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-[#E5E7EB]">
         <div className="min-w-0">
           <div className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-[0.14em] text-[#FF6200] mb-1.5">
             <Calculator className="w-4 h-4" />
             <span>Interactive Freight Tool</span>
           </div>
-          <h3 className="text-xl sm:text-2xl font-bold text-[#1F2937] tracking-tight">
+          <h3 className="text-xl sm:text-2xl font-light text-[#333333] tracking-tight">
             FedEx Shipping Rate & Delivery Estimator
           </h3>
           <p className="text-xs sm:text-sm text-[#595959] mt-1">
@@ -63,26 +63,26 @@ export const RateCalculator: React.FC = () => {
           </p>
         </div>
 
-        <div className="bg-[#F3EEF9] border border-[#D8C7EE] px-4 py-2 rounded inline-flex items-center gap-2 text-xs font-bold text-[#4D148C] self-start sm:self-auto shrink-0">
+        <div className="bg-[#F3EEF9] border border-[#D8C7EE] px-4 py-2 rounded-none inline-flex items-center gap-2 text-xs font-bold text-[#4D148C] self-start sm:self-auto shrink-0">
           <Sparkles className="w-4 h-4 text-[#FF6200] shrink-0" />
           <span>Money-Back Guarantee Included</span>
         </div>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <div className="space-y-4 bg-[#F9FAFB] p-5 rounded border border-[#E5E7EB]">
+        <div className="space-y-4 bg-[#F9FAFB] p-5 rounded-none border border-[#E5E7EB]">
           <h4 className="text-xs font-extrabold uppercase tracking-wider text-[#4D148C]">
             1. Route Selection
           </h4>
 
           <div>
-            <label className="block text-xs font-bold text-[#333333] mb-1">
+            <label className="block text-sm font-semibold text-[#333333] mb-1.5">
               Origin Country/Region
             </label>
             <select
               value={originRegion}
               onChange={(e) => setOriginRegion(e.target.value)}
-              className="w-full h-11 bg-white border border-[#9CA3AF] rounded-[2px] px-3 text-xs font-semibold text-[#1F2937] focus:outline-none focus:border-[#4D148C] focus:ring-1 focus:ring-[#4D148C]"
+              className="w-full h-12 bg-white border border-[#767676] rounded-none px-3.5 text-sm font-medium text-[#1F2937] focus:outline-none focus:border-[#4D148C] focus:ring-1 focus:ring-[#4D148C]"
             >
               <option value="US">United States (North America)</option>
               <option value="EU">Europe (Germany, UK, France)</option>
@@ -91,13 +91,13 @@ export const RateCalculator: React.FC = () => {
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-[#333333] mb-1">
+            <label className="block text-sm font-semibold text-[#333333] mb-1.5">
               Destination Country/Region
             </label>
             <select
               value={destRegion}
               onChange={(e) => setDestRegion(e.target.value)}
-              className="w-full h-11 bg-white border border-[#9CA3AF] rounded-[2px] px-3 text-xs font-semibold text-[#1F2937] focus:outline-none focus:border-[#4D148C] focus:ring-1 focus:ring-[#4D148C]"
+              className="w-full h-12 bg-white border border-[#767676] rounded-none px-3.5 text-sm font-medium text-[#1F2937] focus:outline-none focus:border-[#4D148C] focus:ring-1 focus:ring-[#4D148C]"
             >
               <option value="EU">Europe (Germany, UK, France)</option>
               <option value="US">United States (North America)</option>
