@@ -1,25 +1,68 @@
 import React, { useState } from 'react';
-import { Truck, Clock, MapPin, Phone, Send, CheckCircle2, ShieldCheck, Headphones, Calendar } from 'lucide-react';
+import {
+  Truck,
+  MapPin,
+  Phone,
+  Send,
+  CheckCircle2,
+  Headphones,
+  Mail,
+  AlertCircle,
+  RefreshCw,
+} from 'lucide-react';
+import { submitPickupRequest } from '../../services/adminService';
 
 export const SchedulePickup: React.FC = () => {
-  const [address, setAddress] = useState('');
+  const [streetAddress, setStreetAddress] = useState('');
+  const [city, setCity] = useState('');
+  const [country, setCountry] = useState('United States');
   const [packagesCount, setPackagesCount] = useState(1);
-  const [pickupDate, setPickupDate] = useState('2026-08-11');
+  const [totalWeightKg, setTotalWeightKg] = useState(5);
+  const [pickupDate, setPickupDate] = useState(() => {
+    const tomorrow = new Date(Date.now() + 24 * 60 * 60 * 1000);
+    return tomorrow.toISOString().slice(0, 10);
+  });
+  const [timeWindow, setTimeWindow] = useState('13:00 - 17:00');
   const [contactName, setContactName] = useState('');
+  const [email, setEmail] = useState('');
   const [contactPhone, setContactPhone] = useState('');
-  const [specialNote, setSpecialNote] = useState('');
-  const [submitted, setSubmitted] = useState(false);
+  const [instructions, setInstructions] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+  const [ticketId, setTicketId] = useState<string | null>(null);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setSubmitted(true);
-    setTimeout(() => {
-      setSubmitted(false);
-      setAddress('');
+    setSubmitting(true);
+    setErrorMsg(null);
+    setTicketId(null);
+
+    try {
+      const pickup = await submitPickupRequest({
+        contactName: contactName.trim(),
+        email: email.trim(),
+        phone: contactPhone.trim(),
+        streetAddress: streetAddress.trim(),
+        city: city.trim(),
+        country: country.trim(),
+        pickupDate,
+        timeWindow,
+        packagesCount: Math.max(1, Number(packagesCount) || 1),
+        totalWeightKg: Math.max(0.5, Number(totalWeightKg) || 1),
+        instructions: instructions.trim(),
+      });
+      setTicketId(pickup.ticketId);
+      setStreetAddress('');
+      setCity('');
       setContactName('');
+      setEmail('');
       setContactPhone('');
-      setSpecialNote('');
-    }, 5000);
+      setInstructions('');
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : 'Unable to schedule pickup right now.');
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -34,7 +77,7 @@ export const SchedulePickup: React.FC = () => {
             Schedule FedEx Courier Pickup
           </h3>
           <p className="text-xs sm:text-sm text-neutral-400 mt-1">
-            Request an express FedEx courier truck to collect outgoing packages directly from your office, warehouse, or residence.
+            Request a courier to collect outgoing packages directly from your office, warehouse, or residence.
           </p>
         </div>
 
@@ -47,14 +90,26 @@ export const SchedulePickup: React.FC = () => {
       <form onSubmit={handleSubmit} className="space-y-4">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
-            <label className="block text-xs font-bold text-white mb-1">Full Pickup Address</label>
+            <label className="block text-xs font-bold text-white mb-1">Contact Name *</label>
+            <input
+              type="text"
+              value={contactName}
+              onChange={(e) => setContactName(e.target.value)}
+              placeholder="Full name or company contact"
+              className="w-full bg-[#050505] border border-white/10 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-[#FF6600]"
+              required
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs font-bold text-white mb-1">Email Address *</label>
             <div className="relative">
-              <MapPin className="w-4 h-4 text-[#FF6600] absolute left-3 top-3" />
+              <Mail className="w-4 h-4 text-purple-400 absolute left-3 top-3" />
               <input
-                type="text"
-                value={address}
-                onChange={(e) => setAddress(e.target.value)}
-                placeholder="100 Industrial Parkway, Suite 200, City, Zip"
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="name@company.com"
                 className="w-full bg-[#050505] border border-white/10 rounded-xl pl-9 pr-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-[#FF6600]"
                 required
               />
@@ -62,19 +117,47 @@ export const SchedulePickup: React.FC = () => {
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-white mb-1">Contact Name & Company</label>
-            <input
-              type="text"
-              value={contactName}
-              onChange={(e) => setContactName(e.target.value)}
-              placeholder="e.g. Sarah Jenkins (Logistics Manager)"
-              className="w-full bg-[#050505] border border-white/10 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-[#FF6600]"
-              required
-            />
+            <label className="block text-xs font-bold text-white mb-1">Street Address *</label>
+            <div className="relative">
+              <MapPin className="w-4 h-4 text-[#FF6600] absolute left-3 top-3" />
+              <input
+                type="text"
+                value={streetAddress}
+                onChange={(e) => setStreetAddress(e.target.value)}
+                placeholder="Street address & suite"
+                className="w-full bg-[#050505] border border-white/10 rounded-xl pl-9 pr-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-[#FF6600]"
+                required
+              />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-2">
+            <div>
+              <label className="block text-xs font-bold text-white mb-1">City *</label>
+              <input
+                type="text"
+                value={city}
+                onChange={(e) => setCity(e.target.value)}
+                placeholder="City"
+                className="w-full bg-[#050505] border border-white/10 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-[#FF6600]"
+                required
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-bold text-white mb-1">Country *</label>
+              <input
+                type="text"
+                value={country}
+                onChange={(e) => setCountry(e.target.value)}
+                placeholder="Country"
+                className="w-full bg-[#050505] border border-white/10 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-[#FF6600]"
+                required
+              />
+            </div>
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-white mb-1">Contact Phone Number</label>
+            <label className="block text-xs font-bold text-white mb-1">Phone Number *</label>
             <div className="relative">
               <Phone className="w-4 h-4 text-purple-400 absolute left-3 top-3" />
               <input
@@ -88,56 +171,99 @@ export const SchedulePickup: React.FC = () => {
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-2">
+          <div className="grid grid-cols-3 gap-2">
             <div>
-              <label className="block text-xs font-bold text-white mb-1">Packages Count</label>
+              <label className="block text-xs font-bold text-white mb-1">Packages</label>
               <input
                 type="number"
                 min={1}
-                max={50}
+                max={100}
                 value={packagesCount}
                 onChange={(e) => setPackagesCount(Number(e.target.value))}
-                className="w-full bg-[#050505] border border-white/10 rounded-xl px-3.5 py-2.5 text-xs font-bold text-white focus:outline-none focus:border-[#FF6600]"
-              />
-            </div>
-
-            <div>
-              <label className="block text-xs font-bold text-white mb-1">Pickup Date</label>
-              <input
-                type="date"
-                value={pickupDate}
-                onChange={(e) => setPickupDate(e.target.value)}
                 className="w-full bg-[#050505] border border-white/10 rounded-xl px-3 py-2.5 text-xs font-bold text-white focus:outline-none focus:border-[#FF6600]"
               />
             </div>
+            <div>
+              <label className="block text-xs font-bold text-white mb-1">Weight (kg)</label>
+              <input
+                type="number"
+                min={0.5}
+                step={0.5}
+                value={totalWeightKg}
+                onChange={(e) => setTotalWeightKg(Number(e.target.value))}
+                className="w-full bg-[#050505] border border-white/10 rounded-xl px-3 py-2.5 text-xs font-bold text-white focus:outline-none focus:border-[#FF6600]"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-bold text-white mb-1">Window</label>
+              <select
+                value={timeWindow}
+                onChange={(e) => setTimeWindow(e.target.value)}
+                className="w-full bg-[#050505] border border-white/10 rounded-xl px-2 py-2.5 text-xs text-white focus:outline-none focus:border-[#FF6600]"
+              >
+                <option value="09:00 - 12:00">9AM–12PM</option>
+                <option value="13:00 - 17:00">1PM–5PM</option>
+                <option value="17:00 - 20:00">5PM–8PM</option>
+              </select>
+            </div>
+          </div>
+
+          <div className="md:col-span-2">
+            <label className="block text-xs font-bold text-white mb-1">Pickup Date *</label>
+            <input
+              type="date"
+              value={pickupDate}
+              onChange={(e) => setPickupDate(e.target.value)}
+              className="w-full sm:w-64 bg-[#050505] border border-white/10 rounded-xl px-3 py-2.5 text-xs font-bold text-white focus:outline-none focus:border-[#FF6600]"
+              required
+            />
           </div>
         </div>
 
         <div>
           <label className="block text-xs font-bold text-white mb-1">Courier Pickup Instructions (Optional)</label>
           <textarea
-            value={specialNote}
-            onChange={(e) => setSpecialNote(e.target.value)}
+            value={instructions}
+            onChange={(e) => setInstructions(e.target.value)}
             rows={2}
-            placeholder="Loading dock #3, call contact upon arrival, heavy lift gate needed, etc."
+            placeholder="Loading dock details, contact notes, or lift gate requirements"
             className="w-full bg-[#050505] border border-white/10 rounded-xl p-3 text-xs text-white focus:outline-none focus:border-[#FF6600]"
           />
         </div>
 
-        {submitted && (
+        {errorMsg && (
+          <div className="bg-rose-500/10 border border-rose-500/30 text-rose-300 p-4 rounded-xl text-xs font-semibold flex items-center gap-2">
+            <AlertCircle className="w-4 h-4 shrink-0" />
+            <span>{errorMsg}</span>
+          </div>
+        )}
+
+        {ticketId && (
           <div className="bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 p-4 rounded-xl text-xs font-bold flex items-center gap-2">
             <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0" />
-            <span>Pickup Request Scheduled! FedEx Dispatch Ticket ID: FDX-PICKUP-{Math.floor(100000 + Math.random() * 900000)}. Courier vehicle assigned for {pickupDate}.</span>
+            <span>
+              Pickup Scheduled! Dispatch Ticket ID: <span className="font-mono text-white">{ticketId}</span>. Courier window reserved for {pickupDate}.
+            </span>
           </div>
         )}
 
         <div className="flex justify-end pt-2">
           <button
             type="submit"
-            className="px-8 py-3 rounded-xl bg-[#FF6600] hover:bg-[#e05500] text-white font-bold text-xs uppercase tracking-wider flex items-center gap-2 transition-all shadow-lg shadow-[#FF6600]/25 cursor-pointer"
+            disabled={submitting}
+            className="px-8 py-3 rounded-xl bg-[#FF6600] hover:bg-[#e05500] disabled:opacity-50 text-white font-bold text-xs uppercase tracking-wider flex items-center gap-2 transition-all shadow-lg shadow-[#FF6600]/25 cursor-pointer"
           >
-            <span>Confirm Courier Pickup Schedule</span>
-            <Send className="w-4 h-4" />
+            {submitting ? (
+              <>
+                <RefreshCw className="w-4 h-4 animate-spin" />
+                <span>Scheduling...</span>
+              </>
+            ) : (
+              <>
+                <span>Confirm Courier Pickup Schedule</span>
+                <Send className="w-4 h-4" />
+              </>
+            )}
           </button>
         </div>
       </form>

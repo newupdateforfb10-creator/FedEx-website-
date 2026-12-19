@@ -89,10 +89,46 @@ export const CustomsGuide: React.FC = () => {
         </div>
 
         <button
-          onClick={() => alert('Official FedEx Commercial Invoice & Customs Airbill template loaded. Use this for international customs clearance.')}
+          type="button"
+          onClick={() => {
+            const template = [
+              'FEDEX LOGISTICS - COMMERCIAL INVOICE TEMPLATE',
+              '==============================================',
+              'Invoice Date: ____________________________',
+              'Air Waybill / Tracking #: ________________',
+              '',
+              'SHIPPER / EXPORTER:',
+              'Company / Name: __________________________',
+              'Address: _________________________________',
+              'Phone / Email: ___________________________',
+              '',
+              'CONSIGNEE / IMPORTER:',
+              'Company / Name: __________________________',
+              'Address: _________________________________',
+              'Phone / Email: ___________________________',
+              '',
+              'ITEM DESCRIPTION | HS CODE | QTY | UNIT VALUE | TOTAL',
+              '------------------------------------------------------',
+              '1. ____________________________________________________',
+              '2. ____________________________________________________',
+              '',
+              'Currency: USD    Total Declared Value: _______________',
+              'Reason for Export: [ ] Sale  [ ] Gift  [ ] Sample',
+              'Signature: _______________________  Date: ____________',
+            ].join('\n');
+            const blob = new Blob([template], { type: 'text/plain;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'FedEx-Commercial-Invoice-Template.txt';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+          }}
           className="px-5 py-2.5 rounded-xl bg-white hover:bg-neutral-100 text-[#0a0a0c] font-bold text-xs shrink-0 cursor-pointer shadow-md"
         >
-          Download PDF Customs Form
+          Download Invoice Template
         </button>
       </div>
     </div>

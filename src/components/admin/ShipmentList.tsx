@@ -48,6 +48,7 @@ export const ShipmentList: React.FC<ShipmentListProps> = ({
   const [statusFilter, setStatusFilter] = useState<string>('ALL');
   const [deleteModalShipment, setDeleteModalShipment] = useState<Shipment | null>(null);
   const [deleting, setDeleting] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   // Filter logic
   const filteredShipments = shipments.filter((s) => {
@@ -67,13 +68,13 @@ export const ShipmentList: React.FC<ShipmentListProps> = ({
   const handleDeleteConfirm = async () => {
     if (!deleteModalShipment) return;
     setDeleting(true);
+    setErrorMsg(null);
     try {
       await deleteShipment(deleteModalShipment.id);
       setDeleteModalShipment(null);
       if (onRefreshList) onRefreshList();
     } catch (err) {
-      console.error('Error deleting shipment:', err);
-      alert('Failed to delete shipment. Please try again.');
+      setErrorMsg(err instanceof Error ? err.message : 'Failed to delete shipment. Please try again.');
     } finally {
       setDeleting(false);
     }
@@ -81,18 +82,27 @@ export const ShipmentList: React.FC<ShipmentListProps> = ({
 
   return (
     <div className="space-y-6">
+      {errorMsg && (
+        <div className="bg-rose-500/10 border border-rose-500/30 text-rose-300 px-4 py-3 rounded-xl text-xs font-semibold flex items-center justify-between gap-2">
+          <span>{errorMsg}</span>
+          <button onClick={() => setErrorMsg(null)} className="opacity-70 hover:opacity-100">
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+      )}
+
       {/* Top Controls Header */}
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 bg-[#0a0a0a] p-6 rounded-2xl border border-white/10 shadow-sm">
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 bg-[#0a0a0c] p-6 rounded-2xl border border-white/10 shadow-sm">
         <div>
           <h2 className="text-xl font-bold text-white">Shipment Management Directory</h2>
           <p className="text-xs text-neutral-400 mt-0.5">
-            Total {shipments.length} registered cargo shipments in Firestore database
+            Total {shipments.length} registered cargo shipments
           </p>
         </div>
 
         <button
           onClick={onCreateNewShipment}
-          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs sm:text-sm shadow-md transition-all cursor-pointer"
+          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#FF6600] hover:bg-[#e55c00] text-white font-bold text-xs sm:text-sm shadow-md shadow-[#FF6600]/20 transition-all cursor-pointer"
         >
           <Plus className="w-4 h-4 stroke-[3]" />
           <span>Create New Shipment</span>
@@ -161,7 +171,7 @@ export const ShipmentList: React.FC<ShipmentListProps> = ({
                     </td>
                     <td className="py-4 px-4 text-neutral-200 font-semibold max-w-[180px] truncate">
                       <div className="flex items-center gap-1.5">
-                        <MapPin className="w-3.5 h-3.5 text-blue-400 shrink-0" />
+                        <MapPin className="w-3.5 h-3.5 text-[#FF6600] shrink-0" />
                         <span className="truncate">{s.currentLocation}</span>
                       </div>
                     </td>
@@ -173,15 +183,15 @@ export const ShipmentList: React.FC<ShipmentListProps> = ({
                         <span className="text-neutral-500 font-medium">To:</span> {s.recipientName}
                       </div>
                     </td>
-                    <td className="py-4 px-4 text-blue-400 font-semibold whitespace-nowrap">
+                    <td className="py-4 px-4 text-purple-300 font-semibold whitespace-nowrap">
                       {s.estimatedDelivery}
                     </td>
                     <td className="py-4 px-4 text-right whitespace-nowrap">
                       <div className="flex items-center justify-end gap-2">
                         <button
                           onClick={() => onOpenShipmentDetail(s.id)}
-                          className="px-3 py-1.5 rounded-lg bg-blue-600/10 hover:bg-blue-600/20 text-blue-400 border border-blue-600/20 font-bold text-xs flex items-center gap-1 transition-colors cursor-pointer"
-                          title="Open Live Update Panel"
+                          className="px-3 py-1.5 rounded-lg bg-[#4D148C]/30 hover:bg-[#4D148C]/50 text-purple-200 border border-purple-500/30 font-bold text-xs flex items-center gap-1 transition-colors cursor-pointer"
+                          title="Open Dispatch Update Panel"
                         >
                           <Edit className="w-3.5 h-3.5" />
                           <span>Update</span>
@@ -207,7 +217,7 @@ export const ShipmentList: React.FC<ShipmentListProps> = ({
       {/* Delete Confirmation Modal */}
       {deleteModalShipment && (
         <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-[#0a0a0a] rounded-3xl p-6 sm:p-8 max-w-md w-full shadow-2xl border border-white/10">
+          <div className="bg-[#0a0a0c] rounded-3xl p-6 sm:p-8 max-w-md w-full shadow-2xl border border-white/10">
             <div className="w-12 h-12 rounded-2xl bg-rose-500/10 text-rose-400 flex items-center justify-center mb-4 border border-rose-500/20">
               <AlertTriangle className="w-6 h-6" />
             </div>
@@ -218,7 +228,7 @@ export const ShipmentList: React.FC<ShipmentListProps> = ({
               <span className="font-mono font-bold text-white bg-white/10 px-1.5 py-0.5 rounded border border-white/10">
                 {deleteModalShipment.trackingNumber}
               </span>
-              ? This action will remove the shipment document and all associated tracking event logs from Firestore permanently.
+              ? This action will permanently remove the shipment record and all associated tracking event logs.
             </p>
 
             <div className="flex items-center justify-end gap-3">

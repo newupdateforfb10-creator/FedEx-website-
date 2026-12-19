@@ -12,6 +12,8 @@ export type ShipmentStatus =
   | 'Delayed'
   | 'Exception';
 
+export type AdminRole = 'super_admin' | 'admin';
+
 export interface TrackingEvent {
   id: string;
   status: ShipmentStatus;
@@ -50,13 +52,43 @@ export interface Shipment {
   notes?: string;
   createdAt: string;
   updatedAt: string;
+  createdByAdminId?: string;
   history?: TrackingEvent[];
 }
 
+export type AdminAccessScope = 'all' | 'own';
+
+export interface AdminAccount {
+  id: string;
+  name: string;
+  email: string;
+  role: AdminRole;
+  slug?: string;
+  accessScope?: AdminAccessScope;
+  hasPasscode?: boolean;
+  status: 'Active' | 'Suspended';
+  createdAt: string;
+  lastLoginAt?: string;
+  createdBy?: string;
+}
+
 export interface AdminUser {
-  uid: string;
-  email?: string;
+  id: string;
+  name: string;
+  email: string;
+  role: AdminRole;
+  slug?: string;
+  accessScope?: AdminAccessScope;
   isAdmin: boolean;
+  isSuperAdmin: boolean;
+}
+
+export interface ResolvedAdminPanel {
+  exists: boolean;
+  type: 'super_admin' | 'admin';
+  name: string;
+  slug: string;
+  suspended?: boolean;
 }
 
 export interface CustomerProfile {
@@ -66,7 +98,7 @@ export interface CustomerProfile {
   phone?: string;
   company?: string;
   address?: string;
-  role: 'customer' | 'admin';
+  role: 'customer';
   status: 'Active' | 'VIP' | 'Suspended';
   createdAt: string;
   notes?: string;
@@ -91,6 +123,54 @@ export interface SupportChatSession {
   unreadAdmin: boolean;
   unreadCustomer: boolean;
   status: 'open' | 'resolved' | 'pending';
+}
+
+export interface PickupRequest {
+  id: string;
+  ticketId: string;
+  contactName: string;
+  company?: string;
+  email: string;
+  phone?: string;
+  streetAddress: string;
+  city: string;
+  postalCode?: string;
+  country: string;
+  pickupDate: string;
+  timeWindow: string;
+  packagesCount: number;
+  totalWeightKg: number;
+  instructions?: string;
+  status: 'Pending' | 'Confirmed' | 'Completed' | 'Cancelled';
+  createdAt: string;
+}
+
+export interface DeliveryPreference {
+  id: string;
+  referenceId: string;
+  trackingNumber: string;
+  actionType: string;
+  note?: string;
+  deliveryTimeWindow?: string;
+  status: 'Pending' | 'Applied' | 'Completed' | 'Cancelled';
+  createdAt: string;
+}
+
+export interface AppConfig {
+  adminPath: string;
+  storageMode: 'upstash' | 'memory';
+  cloudinaryEnabled: boolean;
+}
+
+export interface IntegrationStatus {
+  storageMode: 'upstash' | 'memory';
+  upstashConfigured: boolean;
+  upstashConnected: boolean;
+  cloudinaryConfigured: boolean;
+  cloudinaryFolder: string;
+  adminPath: string;
+  envAuthConfigured: boolean;
+  sessionSecretConfigured: boolean;
 }
 
 export interface DashboardStats {

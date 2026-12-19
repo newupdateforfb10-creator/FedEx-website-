@@ -11,10 +11,11 @@ import {
   Layers,
   Image as ImageIcon,
   CheckCircle2,
-  AlertCircle
+  AlertCircle,
+  CloudUpload
 } from 'lucide-react';
 import { ShipmentStatus } from '../../types';
-import { createShipment } from '../../services/shipmentService';
+import { createShipment, uploadShipmentImage } from '../../services/shipmentService';
 
 interface CreateShipmentProps {
   onShipmentCreated: (shipmentId: string) => void;
@@ -42,21 +43,26 @@ export const CreateShipment: React.FC<CreateShipmentProps> = ({
 
   const [originCountry, setOriginCountry] = useState('United States');
   const [originCity, setOriginCity] = useState('New York');
-  const [originFacility, setOriginFacility] = useState('JFK Air Logistics Terminal');
+  const [originFacility, setOriginFacility] = useState('FedEx JFK Air Cargo Terminal');
 
   const [destinationCountry, setDestinationCountry] = useState('United Kingdom');
   const [destinationCity, setDestinationCity] = useState('London');
-  const [destinationFacility, setDestinationFacility] = useState('Heathrow Logistics Center');
+  const [destinationFacility, setDestinationFacility] = useState('FedEx Heathrow Logistics Center');
 
-  const [shipmentType, setShipmentType] = useState('Express Air Freight');
+  const [shipmentType, setShipmentType] = useState('FedEx International Priority');
   const [packageDescription, setPackageDescription] = useState('1 Box — Electronic Components & Sensors');
   const [weight, setWeight] = useState('12.5 kg');
   const [dimensions, setDimensions] = useState('40 x 30 x 20 cm');
 
-  const [estimatedDelivery, setEstimatedDelivery] = useState('2026-08-15');
-  const [currentLocation, setCurrentLocation] = useState('JFK International Airport Cargo Bay, NY');
+  const [estimatedDelivery, setEstimatedDelivery] = useState(() => {
+    const d = new Date(Date.now() + 5 * 24 * 60 * 60 * 1000);
+    return d.toISOString().slice(0, 10);
+  });
+  const [currentLocation, setCurrentLocation] = useState('FedEx JFK Air Cargo Terminal, New York');
   const [currentStatus, setCurrentStatus] = useState<ShipmentStatus>('Shipment Created');
   const [shipmentImage, setShipmentImage] = useState(SAMPLE_PRESET_IMAGES[0].url);
+  const [uploadNotice, setUploadNotice] = useState<string | null>(null);
+  const [uploadingImage, setUploadingImage] = useState(false);
   const [notes, setNotes] = useState('Priority air cargo consignment.');
 
   const [submitting, setSubmitting] = useState(false);
@@ -70,17 +76,33 @@ export const CreateShipment: React.FC<CreateShipmentProps> = ({
 
   const handleImageFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (file) {
-      if (file.size > 2 * 1024 * 1024) {
-        alert('File size exceeds 2MB limit. Please choose a smaller image.');
-        return;
-      }
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        setShipmentImage(reader.result as string);
-      };
-      reader.readAsDataURL(file);
+    if (!file) return;
+    if (file.size > 5 * 1024 * 1024) {
+      setErrorMsg('File size exceeds 5MB limit. Please choose a smaller image.');
+      return;
     }
+    setErrorMsg(null);
+    setUploadNotice(null);
+    setUploadingImage(true);
+
+    const reader = new FileReader();
+    reader.onloadend = async () => {
+      try {
+        const dataUrl = reader.result as string;
+        const uploaded = await uploadShipmentImage(dataUrl, 'shipments');
+        setShipmentImage(uploaded.url);
+        setUploadNotice(
+          uploaded.provider === 'cloudinary'
+            ? 'Photo uploaded to Cloudinary successfully.'
+            : 'Photo attached (configure Cloudinary in Render env vars for cloud hosting).'
+        );
+      } catch (err) {
+        setErrorMsg(err instanceof Error ? err.message : 'Photo upload failed.');
+      } finally {
+        setUploadingImage(false);
+      }
+    };
+    reader.readAsDataURL(file);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -94,7 +116,7 @@ export const CreateShipment: React.FC<CreateShipmentProps> = ({
     setErrorMsg(null);
 
     try {
-      const createdId = await createShipment({
+      const created = await createShipment({
         trackingNumber: trackingNumber.trim().toUpperCase(),
         senderName: senderName.trim() || 'General Shipper',
         senderPhone: senderPhone.trim(),
@@ -119,10 +141,9 @@ export const CreateShipment: React.FC<CreateShipmentProps> = ({
         notes: notes.trim()
       });
 
-      onShipmentCreated(createdId);
+      onShipmentCreated(created.id);
     } catch (err: any) {
-      console.error('Error creating shipment:', err);
-      setErrorMsg(err.message || 'Failed to create shipment. Please try again.');
+      setErrorMsg(err?.message || 'Failed to create shipment. Please try again.');
     } finally {
       setSubmitting(false);
     }
@@ -168,14 +189,14 @@ export const CreateShipment: React.FC<CreateShipmentProps> = ({
                   type="text"
                   value={trackingNumber}
                   onChange={(e) => setTrackingNumber(e.target.value.toUpperCase())}
-                  placeholder="e.g. LOGI-9921-US"
-                  className="flex-1 bg-[#050505] border border-white/10 text-white placeholder-neutral-500 rounded-xl px-3.5 py-2.5 text-sm font-mono font-bold focus:outline-none focus:border-blue-500 uppercase"
+                  placeholder="e.g. FDX-9921-US"
+                  className="flex-1 bg-[#050505] border border-white/10 text-white placeholder-neutral-500 rounded-xl px-3.5 py-2.5 text-sm font-mono font-bold focus:outline-none focus:border-[#FF6600] uppercase"
                   required
                 />
                 <button
                   type="button"
                   onClick={generateAutoTrackingNumber}
-                  className="px-3 py-2.5 bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs rounded-xl shrink-0 transition-colors cursor-pointer"
+                  className="px-3 py-2.5 bg-[#4D148C] hover:bg-[#5f1ca8] text-white font-bold text-xs rounded-xl shrink-0 transition-colors cursor-pointer"
                 >
                   Auto Generate
                 </button>
@@ -381,13 +402,17 @@ export const CreateShipment: React.FC<CreateShipmentProps> = ({
               <select
                 value={shipmentType}
                 onChange={(e) => setShipmentType(e.target.value)}
-                className="w-full bg-[#050505] border border-white/10 text-white rounded-xl px-3.5 py-2 text-xs font-semibold focus:outline-none focus:border-blue-500 cursor-pointer"
+                className="w-full bg-[#050505] border border-white/10 text-white rounded-xl px-3.5 py-2 text-xs font-semibold focus:outline-none focus:border-[#FF6600] cursor-pointer"
               >
+                <option value="FedEx International Priority">FedEx International Priority</option>
+                <option value="FedEx Priority Overnight">FedEx Priority Overnight</option>
+                <option value="FedEx International Economy">FedEx International Economy</option>
+                <option value="FedEx Ground">FedEx Ground</option>
+                <option value="FedEx Freight">FedEx Freight</option>
                 <option value="Express Air Freight">Express Air Freight</option>
                 <option value="Standard Ocean Freight">Standard Ocean Freight</option>
                 <option value="Overland Road Cargo">Overland Road Cargo</option>
                 <option value="Temperature Controlled">Temperature Controlled</option>
-                <option value="Courier Express">Courier Express</option>
               </select>
             </div>
 
@@ -460,15 +485,39 @@ export const CreateShipment: React.FC<CreateShipmentProps> = ({
               ))}
             </div>
 
-            <div className="flex items-center gap-3">
-              <span className="text-xs text-neutral-400 font-medium">Or upload custom photo:</span>
-              <input
-                type="file"
-                accept="image/*"
-                onChange={handleImageFileChange}
-                className="text-xs text-neutral-300 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-neutral-800 file:text-neutral-200 hover:file:bg-neutral-700 cursor-pointer"
-              />
+            <div className="flex flex-col sm:flex-row sm:items-center gap-3">
+              <label className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#4D148C] hover:bg-[#5f1ca8] text-white text-xs font-bold cursor-pointer transition-colors shrink-0">
+                {uploadingImage ? (
+                  <>
+                    <RefreshCw className="w-4 h-4 animate-spin" />
+                    <span>Uploading Photo...</span>
+                  </>
+                ) : (
+                  <>
+                    <CloudUpload className="w-4 h-4 text-[#FF6600]" />
+                    <span>Upload Photo (JPG/PNG/WebP)</span>
+                  </>
+                )}
+                <input
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp,image/gif"
+                  onChange={handleImageFileChange}
+                  disabled={uploadingImage}
+                  className="hidden"
+                />
+              </label>
+              {uploadNotice && (
+                <span className="text-xs text-emerald-300 font-medium">{uploadNotice}</span>
+              )}
             </div>
+            {shipmentImage && (
+              <div className="mt-3 flex items-center gap-3 bg-[#050505] border border-white/10 rounded-xl p-2.5">
+                <img src={shipmentImage} alt="Selected preview" className="w-16 h-12 object-cover rounded-lg border border-white/10" />
+                <div className="text-[11px] text-neutral-400 truncate">
+                  Active shipment image selected
+                </div>
+              </div>
+            )}
           </div>
 
           <div>
@@ -478,7 +527,7 @@ export const CreateShipment: React.FC<CreateShipmentProps> = ({
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               placeholder="Important instructions, handling requirements, or delivery notes..."
-              className="w-full bg-[#050505] border border-white/10 text-white placeholder-neutral-500 rounded-xl p-3 text-xs font-medium focus:outline-none focus:border-blue-500"
+              className="w-full bg-[#050505] border border-white/10 text-white placeholder-neutral-500 rounded-xl p-3 text-xs font-medium focus:outline-none focus:border-[#FF6600]"
             />
           </div>
         </div>
@@ -496,8 +545,8 @@ export const CreateShipment: React.FC<CreateShipmentProps> = ({
 
           <button
             type="submit"
-            disabled={submitting}
-            className="px-8 py-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-sm shadow-lg shadow-blue-600/25 flex items-center gap-2 transition-all cursor-pointer disabled:opacity-50"
+            disabled={submitting || uploadingImage}
+            className="px-8 py-3 rounded-xl bg-[#FF6600] hover:bg-[#e55c00] text-white font-bold text-sm shadow-lg shadow-[#FF6600]/25 flex items-center gap-2 transition-all cursor-pointer disabled:opacity-50"
           >
             {submitting ? (
               <>

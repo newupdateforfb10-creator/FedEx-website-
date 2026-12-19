@@ -1,27 +1,16 @@
 import React, { useState, useEffect, useRef } from 'react';
-import {
-  MessageSquare,
-  X,
-  Send,
-  Headphones,
-  User,
-  ShieldCheck,
-  Minimize2,
-  Clock,
-  Sparkles,
-  ChevronDown
-} from 'lucide-react';
+import { Send, Headphones, ShieldCheck, ChevronDown } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { ChatMessage, SupportChatSession } from '../../types';
 import {
-  getOrCreateSupportChat,
-  subscribeToChatMessages,
-  sendChatMessage,
-  markChatReadByCustomer
+  initCustomerChatSession,
+  subscribeToCustomerChat,
+  sendCustomerMessage,
+  markCustomerChatRead,
 } from '../../services/chatService';
 
 export const LiveChatWidget: React.FC = () => {
-  const { currentUser, customerProfile } = useAuth();
+  const { customerProfile } = useAuth();
   const [isOpen, setIsOpen] = useState(false);
   const [session, setSession] = useState<SupportChatSession | null>(null);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
@@ -29,43 +18,44 @@ export const LiveChatWidget: React.FC = () => {
   const [sending, setSending] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
-  const userId = currentUser?.uid || customerProfile?.uid || 'guest_user_session';
-  const userName = customerProfile?.fullName || currentUser?.displayName || 'Guest Customer';
-  const userEmail = customerProfile?.email || currentUser?.email || 'guest@logistics.com';
+  const userName = customerProfile?.fullName || 'Guest Customer';
+  const userEmail = customerProfile?.email || '';
 
-  // Initialize or fetch support chat session when opened or user changes
+  // Initialize chat lazily only when opened (keeps Redis usage low and avoids empty guest threads)
   useEffect(() => {
+    if (!isOpen) return;
+    let active = true;
     let unsub: (() => void) | null = null;
 
-    const initChat = async () => {
+    const start = async () => {
       try {
-        const chatSession = await getOrCreateSupportChat(userId, userName, userEmail);
-        setSession(chatSession);
+        const res = await initCustomerChatSession(userName, userEmail);
+        if (!active) return;
+        setSession(res.session);
+        setMessages(res.messages || []);
+        markCustomerChatRead(res.session.chatId).catch(() => {});
 
-        // Subscribe to real-time chat messages
-        unsub = subscribeToChatMessages(
-          chatSession.chatId,
-          (updatedMsgs) => {
-            setMessages(updatedMsgs);
-            if (isOpen) {
-              markChatReadByCustomer(chatSession.chatId);
-            }
-          },
-          (err) => console.error('Error listening to chat messages:', err)
-        );
-      } catch (err) {
-        console.error('Error initializing support chat:', err);
+        unsub = subscribeToCustomerChat(res.session.chatId, (updatedMsgs, updatedSession) => {
+          if (!active) return;
+          setMessages(updatedMsgs);
+          setSession(updatedSession);
+          if (updatedSession.unreadCustomer) {
+            markCustomerChatRead(res.session.chatId).catch(() => {});
+          }
+        });
+      } catch {
+        // leave chat ready to retry on reopen
       }
     };
 
-    initChat();
+    start();
 
     return () => {
+      active = false;
       if (unsub) unsub();
     };
-  }, [userId, userName, userEmail, isOpen]);
+  }, [isOpen, customerProfile?.uid, userName, userEmail]);
 
-  // Auto scroll to bottom of chat
   useEffect(() => {
     if (isOpen) {
       messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -73,34 +63,31 @@ export const LiveChatWidget: React.FC = () => {
   }, [messages, isOpen]);
 
   const handleSendMessage = async (textToSend?: string) => {
-    const text = textToSend || inputText;
-    if (!text.trim() || !session) return;
+    const text = (textToSend ?? inputText).trim();
+    if (!text) return;
 
     setInputText('');
     setSending(true);
-
     try {
-      await sendChatMessage(session.chatId, 'customer', userName, text);
-    } catch (err) {
-      console.error('Failed to send chat message:', err);
+      let activeChatId = session?.chatId;
+      if (!activeChatId) {
+        const created = await initCustomerChatSession(userName, userEmail);
+        setSession(created.session);
+        setMessages(created.messages || []);
+        activeChatId = created.session.chatId;
+      }
+      const sent = await sendCustomerMessage(activeChatId, text);
+      setMessages((prev) => (prev.some((m) => m.id === sent.id) ? prev : [...prev, sent]));
     } finally {
       setSending(false);
     }
   };
 
-  const handleQuickQuestion = (q: string) => {
-    handleSendMessage(q);
-  };
-
   return (
     <div className="fixed bottom-5 right-5 z-40 font-sans">
-      {/* Floating Chat Trigger Button */}
       {!isOpen && (
         <button
-          onClick={() => {
-            setIsOpen(true);
-            if (session) markChatReadByCustomer(session.chatId);
-          }}
+          onClick={() => setIsOpen(true)}
           className="group relative flex items-center gap-3 px-4 py-3 bg-[#4D148C] hover:bg-[#3B0F6E] text-white rounded-full shadow-2xl border border-purple-400/30 transition-all hover:scale-105 cursor-pointer"
           aria-label="Open Live Support Chat"
         >
@@ -111,18 +98,13 @@ export const LiveChatWidget: React.FC = () => {
           </div>
           <div className="text-left hidden sm:block">
             <div className="text-xs font-bold leading-none">Live Dispatch Support</div>
-            <div className="text-[10px] text-purple-200 mt-0.5">Online • Real-Time Chat</div>
+            <div className="text-[10px] text-purple-200 mt-0.5">Online • Chat Now</div>
           </div>
-          {session?.unreadCustomer && (
-            <span className="ml-1 w-2.5 h-2.5 rounded-full bg-[#FF6600] animate-bounce" />
-          )}
         </button>
       )}
 
-      {/* Expanded Live Chat Box */}
       {isOpen && (
-        <div className="w-[92vw] sm:w-[380px] h-[520px] max-h-[82vh] bg-[#0A0A0A] border border-white/10 rounded-2xl shadow-2xl flex flex-col overflow-hidden animate-slide-up">
-          {/* Chat Header Bar */}
+        <div className="w-[92vw] sm:w-[380px] h-[520px] max-h-[82vh] bg-[#0A0A0C] border border-white/10 rounded-2xl shadow-2xl flex flex-col overflow-hidden">
           <div className="bg-[#120822] border-b border-white/10 px-4 py-3 flex items-center justify-between text-white">
             <div className="flex items-center gap-2.5">
               <div className="relative w-9 h-9 rounded-full bg-[#4D148C] border border-[#FF6600]/40 flex items-center justify-center text-[#FF6600]">
@@ -137,7 +119,7 @@ export const LiveChatWidget: React.FC = () => {
                   </span>
                 </div>
                 <p className="text-[10px] text-purple-300">
-                  {customerProfile ? `Connected as ${customerProfile.fullName}` : 'Instant 24/7 Priority Support'}
+                  {customerProfile ? `Signed in as ${customerProfile.fullName}` : 'Priority Dispatch Support'}
                 </p>
               </div>
             </div>
@@ -151,14 +133,7 @@ export const LiveChatWidget: React.FC = () => {
             </button>
           </div>
 
-          {/* Messages Stream Area */}
           <div className="flex-1 p-4 overflow-y-auto space-y-3 bg-[#050505]">
-            <div className="text-center my-2">
-              <span className="px-3 py-1 rounded-full bg-white/5 border border-white/10 text-[10px] text-neutral-400 font-medium">
-                🔒 End-to-End Encrypted Customer Support Stream
-              </span>
-            </div>
-
             {messages.map((msg) => {
               const isCustomer = msg.sender === 'customer';
               return (
@@ -173,7 +148,7 @@ export const LiveChatWidget: React.FC = () => {
                       {msg.timestamp
                         ? new Date(msg.timestamp).toLocaleTimeString([], {
                             hour: '2-digit',
-                            minute: '2-digit'
+                            minute: '2-digit',
                           })
                         : ''}
                     </span>
@@ -193,42 +168,40 @@ export const LiveChatWidget: React.FC = () => {
             <div ref={messagesEndRef} />
           </div>
 
-          {/* Canned Quick Prompt Chips */}
-          <div className="px-3 py-2 bg-[#0d0d0d] border-t border-white/5 flex gap-1.5 overflow-x-auto no-scrollbar">
+          <div className="px-3 py-2 bg-[#0d0d10] border-t border-white/5 flex gap-1.5 overflow-x-auto no-scrollbar">
             <button
-              onClick={() => handleQuickQuestion('Where is my package right now?')}
+              onClick={() => handleSendMessage('Where is my package right now?')}
               className="shrink-0 px-2.5 py-1 bg-white/5 hover:bg-white/10 border border-white/10 rounded-full text-[10px] text-neutral-300 transition-colors cursor-pointer"
             >
-              📦 Package Location?
+              Package Location?
             </button>
             <button
-              onClick={() => handleQuickQuestion('I want to request delivery reschedule.')}
+              onClick={() => handleSendMessage('I would like to reschedule my delivery.')}
               className="shrink-0 px-2.5 py-1 bg-white/5 hover:bg-white/10 border border-white/10 rounded-full text-[10px] text-neutral-300 transition-colors cursor-pointer"
             >
-              📅 Reschedule Delivery
+              Reschedule Delivery
             </button>
             <button
-              onClick={() => handleQuickQuestion('Customs clearance requirement status?')}
+              onClick={() => handleSendMessage('Can you check my customs clearance status?')}
               className="shrink-0 px-2.5 py-1 bg-white/5 hover:bg-white/10 border border-white/10 rounded-full text-[10px] text-neutral-300 transition-colors cursor-pointer"
             >
-              🛃 Customs Status
+              Customs Status
             </button>
           </div>
 
-          {/* Message Input Controls */}
           <form
             onSubmit={(e) => {
               e.preventDefault();
               handleSendMessage();
             }}
-            className="p-3 bg-[#0d0d0d] border-t border-white/10 flex items-center gap-2"
+            className="p-3 bg-[#0d0d10] border-t border-white/10 flex items-center gap-2"
           >
             <input
               type="text"
               value={inputText}
               onChange={(e) => setInputText(e.target.value)}
-              placeholder="Type your message or tracking query..."
-              className="flex-1 bg-[#18181b] text-white placeholder-neutral-500 rounded-xl px-3.5 py-2.5 text-xs border border-white/10 focus:border-[#FF6600] focus:ring-1 focus:ring-[#FF6600] focus:outline-none"
+              placeholder="Type your message..."
+              className="flex-1 bg-[#18181b] text-white placeholder-neutral-500 rounded-xl px-3.5 py-2.5 text-xs border border-white/10 focus:border-[#FF6600] focus:outline-none"
             />
             <button
               type="submit"

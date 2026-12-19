@@ -29,6 +29,12 @@ export const CustomerAuthModal: React.FC<CustomerAuthModalProps> = ({
   const { signUpCustomer, loginCustomer } = useAuth();
   const [mode, setMode] = useState<'signin' | 'signup'>(initialMode);
 
+  React.useEffect(() => {
+    setMode(initialMode);
+    setErrorMessage(null);
+    setSuccessMessage(null);
+  }, [initialMode, isOpen]);
+
   // Form states
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -58,9 +64,9 @@ export const CustomerAuthModal: React.FC<CustomerAuthModalProps> = ({
         }
 
         const res = await signUpCustomer(
+          fullName.trim(),
           email.trim(),
           password,
-          fullName.trim(),
           phone.trim(),
           company.trim(),
           address.trim()

@@ -42,21 +42,22 @@ export const Footer: React.FC<FooterProps> = ({ onGoToAdmin, onGoHome }) => {
               FedEx Logistics connects 99% of global GDP across 220+ countries and territories. Providing real-time express freight tracking, customs brokerage, supply chain intelligence, and cold-chain temperature logistics.
             </p>
 
-            <div className="flex items-center gap-3 pt-2">
-              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-purple-950/60 border border-purple-500/30 text-xs font-semibold text-purple-300">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2 pt-2 text-xs font-medium text-neutral-300">
+              <span className="inline-flex items-center gap-1.5">
                 <ShieldCheck className="w-3.5 h-3.5 text-[#FF6600]" />
                 <span>ISO 9001 Certified Security</span>
-              </div>
-              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-orange-950/40 border border-orange-500/30 text-xs font-semibold text-orange-300">
+              </span>
+              <span className="text-neutral-600 hidden sm:inline">·</span>
+              <span className="inline-flex items-center gap-1.5">
                 <Award className="w-3.5 h-3.5 text-[#FF6600]" />
                 <span>Memphis Superhub 24/7</span>
-              </div>
+              </span>
             </div>
           </div>
 
           {/* Col 2: Services */}
           <div>
-            <h4 className="text-xs font-bold uppercase tracking-wider text-white mb-4 border-l-2 border-[#FF6600] pl-2">
+            <h4 className="text-xs font-bold uppercase tracking-wider text-white mb-4">
               FedEx Services
             </h4>
             <ul className="space-y-2.5 text-xs text-neutral-400">
@@ -71,7 +72,7 @@ export const Footer: React.FC<FooterProps> = ({ onGoToAdmin, onGoHome }) => {
 
           {/* Col 3: Support */}
           <div>
-            <h4 className="text-xs font-bold uppercase tracking-wider text-white mb-4 border-l-2 border-[#4D148C] pl-2">
+            <h4 className="text-xs font-bold uppercase tracking-wider text-white mb-4">
               Customer Operations
             </h4>
             <ul className="space-y-3 text-xs text-neutral-400">
@@ -96,13 +97,13 @@ export const Footer: React.FC<FooterProps> = ({ onGoToAdmin, onGoHome }) => {
 
           {/* Col 4: FedEx Global Security & Compliance */}
           <div>
-            <h4 className="text-xs font-bold uppercase tracking-wider text-white mb-4 border-l-2 border-[#FF6600] pl-2">
+            <h4 className="text-xs font-bold uppercase tracking-wider text-white mb-4">
               Security & Compliance
             </h4>
             <p className="text-xs text-neutral-400 mb-4 leading-relaxed">
               End-to-end telemetry encryption, automated customs brokerage clearance, and real-time shipment monitoring across international borders.
             </p>
-            <div className="flex items-center gap-2 text-xs font-semibold text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-3 py-2 rounded-xl">
+            <div className="flex items-center gap-2 text-xs font-semibold text-emerald-400">
               <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0" />
               <span>FedEx Encrypted Telemetry</span>
             </div>
@@ -121,21 +122,17 @@ export const Footer: React.FC<FooterProps> = ({ onGoToAdmin, onGoHome }) => {
 
           <div className="flex items-center gap-4">
             <button onClick={onGoHome} className="hover:text-white transition-colors cursor-pointer font-medium">
-              Customer Tracking Panel
+              Package Tracking
             </button>
             <span>•</span>
-            <span className="text-purple-400 font-semibold">Real-Time Firestore Sync Active</span>
-            <span>•</span>
+            <span className="text-purple-300 font-semibold">Global Tracking Network Active</span>
             <button
               onClick={handleAdminClick}
-              className="text-neutral-600 hover:text-neutral-400 text-[11px] transition-colors cursor-pointer"
-              title={
-                adminClickCount > 0
-                  ? `Click ${3 - adminClickCount} more time(s) for Staff Access`
-                  : 'Staff Access'
-              }
+              className="p-1.5 rounded-lg text-neutral-700 hover:text-neutral-400 transition-colors cursor-pointer"
+              title="Staff Portal"
+              aria-label="Staff Portal"
             >
-              Staff {adminClickCount > 0 ? `(${adminClickCount}/3)` : ''}
+              <Shield className="w-3.5 h-3.5" />
             </button>
           </div>
         </div>

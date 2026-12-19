@@ -1,71 +1,121 @@
 import React, { useState } from 'react';
-import { Settings2, MapPin, Key, Clock, ShieldCheck, Check, AlertCircle, Sparkles, Building2, UserCheck } from 'lucide-react';
+import {
+  Settings2,
+  MapPin,
+  Key,
+  Clock,
+  ShieldCheck,
+  Check,
+  AlertCircle,
+  Building2,
+  UserCheck,
+  RefreshCw,
+} from 'lucide-react';
+import { submitDeliveryPreference } from '../../services/adminService';
 
 export const DeliveryManager: React.FC = () => {
-  const [trackingNumber, setTrackingNumber] = useState('FDX-8829-US');
+  const [trackingNumber, setTrackingNumber] = useState('');
   const [selectedPref, setSelectedPref] = useState<'hold' | 'signature' | 'window' | 'instructions' | 'reroute'>('hold');
   const [holdLocation, setHoldLocation] = useState('FedEx Office Print & Ship Center - 450 Market St, SF');
-  const [deliveryWindow, setDeliveryWindow] = useState('morning');
+  const [deliveryWindow, setDeliveryWindow] = useState('Morning Slot (08:00 AM - 10:30 AM)');
   const [gateCode, setGateCode] = useState('');
   const [rerouteAddress, setRerouteAddress] = useState('');
-  const [savedSuccess, setSavedSuccess] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [savedRef, setSavedRef] = useState<string | null>(null);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
-  const handleSave = (e: React.FormEvent) => {
+  const actionLabelMap: Record<typeof selectedPref, string> = {
+    hold: 'Hold at FedEx Location',
+    signature: 'Require Signature',
+    window: 'Preferred Delivery Window',
+    instructions: 'Special Gate / Delivery Instructions',
+    reroute: 'Reroute Delivery Address',
+  };
+
+  const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
-    setSavedSuccess(true);
-    setTimeout(() => {
-      setSavedSuccess(false);
-    }, 4000);
+    if (!trackingNumber.trim()) {
+      setErrorMsg('Please enter your tracking number.');
+      return;
+    }
+
+    setSubmitting(true);
+    setErrorMsg(null);
+    setSavedRef(null);
+
+    const note =
+      selectedPref === 'hold'
+        ? `Hold location: ${holdLocation}`
+        : selectedPref === 'instructions'
+        ? gateCode.trim()
+        : selectedPref === 'reroute'
+        ? `New address: ${rerouteAddress.trim()}`
+        : selectedPref === 'signature'
+        ? 'Direct / Adult signature required upon delivery.'
+        : '';
+
+    try {
+      const pref = await submitDeliveryPreference({
+        trackingNumber: trackingNumber.trim().toUpperCase(),
+        actionType: actionLabelMap[selectedPref],
+        note,
+        deliveryTimeWindow: selectedPref === 'window' ? deliveryWindow : undefined,
+      });
+      setSavedRef(pref.referenceId);
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : 'Unable to save delivery preference.');
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
     <div className="bg-[#0a0a0c] rounded-3xl p-6 sm:p-8 border border-purple-900/30 shadow-2xl space-y-6 relative overflow-hidden">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-white/10">
         <div>
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-500/10 text-purple-400 border border-purple-500/20 text-xs font-bold uppercase tracking-wider mb-2">
-            <Settings2 className="w-3.5 h-3.5 text-purple-400" />
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-500/10 text-purple-300 border border-purple-500/20 text-xs font-bold uppercase tracking-wider mb-2">
+            <Settings2 className="w-3.5 h-3.5 text-purple-300" />
             <span>Customer Delivery Controls</span>
           </div>
           <h3 className="text-xl sm:text-2xl font-black text-white tracking-tight">
-            FedEx Delivery Manager® Customization
+            FedEx Delivery Manager Customization
           </h3>
           <p className="text-xs sm:text-sm text-neutral-400 mt-1">
-            Customize how, when, and where your package is delivered without changing tracking numbers.
+            Customize how, when, and where your package is delivered without changing your tracking number.
           </p>
         </div>
 
         <div className="bg-[#FF6600]/10 border border-[#FF6600]/20 px-4 py-2 rounded-2xl flex items-center gap-2 text-xs font-bold text-[#FF6600] shrink-0">
           <ShieldCheck className="w-4 h-4" />
-          <span>Real-Time Driver Sync</span>
+          <span>Sent Directly to Dispatch</span>
         </div>
       </div>
 
       <form onSubmit={handleSave} className="space-y-6">
-        {/* Tracking Code Selector */}
         <div className="bg-neutral-900/60 p-4 rounded-2xl border border-white/10 flex flex-col sm:flex-row sm:items-center gap-4">
           <label className="text-xs font-bold text-white uppercase tracking-wider shrink-0">
-            Target Package Tracking Code:
+            Tracking Number:
           </label>
           <div className="flex-1 relative">
             <input
               type="text"
+              autoComplete="off"
               value={trackingNumber}
               onChange={(e) => setTrackingNumber(e.target.value.toUpperCase())}
-              placeholder="e.g. FDX-8829-US"
+              placeholder="Enter your tracking number"
               className="w-full bg-[#050505] border border-white/10 rounded-xl px-3.5 py-2 text-xs font-mono font-bold text-white focus:outline-none focus:border-[#FF6600]"
               required
             />
           </div>
         </div>
 
-        {/* Options Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
           {[
-            { id: 'hold', label: 'Hold at FedEx Location', icon: Building2, desc: 'Pick up at Walgreens or FedEx Store' },
-            { id: 'signature', label: 'Require Signature', icon: UserCheck, desc: 'Adult signature or neighbor option' },
-            { id: 'window', label: 'Delivery Window', icon: Clock, desc: 'Specify 2-hour delivery slot' },
-            { id: 'instructions', label: 'Leave Instructions', icon: Key, desc: 'Gate code or porch location' },
-            { id: 'reroute', label: 'Reroute Address', icon: MapPin, desc: 'Redirect package to new address' }
+            { id: 'hold', label: 'Hold at Location', icon: Building2, desc: 'Pick up at a FedEx facility' },
+            { id: 'signature', label: 'Require Signature', icon: UserCheck, desc: 'Adult or direct signature' },
+            { id: 'window', label: 'Delivery Window', icon: Clock, desc: 'Choose preferred time slot' },
+            { id: 'instructions', label: 'Gate / Drop Notes', icon: Key, desc: 'Access code or safe spot' },
+            { id: 'reroute', label: 'Reroute Address', icon: MapPin, desc: 'Redirect to a new address' },
           ].map((item) => {
             const Icon = item.icon;
             const isSel = selectedPref === item.id;
@@ -73,7 +123,7 @@ export const DeliveryManager: React.FC = () => {
               <button
                 key={item.id}
                 type="button"
-                onClick={() => setSelectedPref(item.id as any)}
+                onClick={() => setSelectedPref(item.id as typeof selectedPref)}
                 className={`p-4 rounded-2xl border text-left transition-all cursor-pointer flex flex-col justify-between ${
                   isSel
                     ? 'bg-[#4D148C]/30 border-[#FF6600] text-white ring-2 ring-[#FF6600]/30 shadow-lg'
@@ -92,7 +142,6 @@ export const DeliveryManager: React.FC = () => {
           })}
         </div>
 
-        {/* Detail Input Panels */}
         <div className="bg-neutral-900/80 p-5 rounded-2xl border border-white/10 space-y-4">
           {selectedPref === 'hold' && (
             <div>
@@ -104,11 +153,8 @@ export const DeliveryManager: React.FC = () => {
               >
                 <option value="FedEx Office Print & Ship Center - 450 Market St, SF">FedEx Office Center — 450 Market St, San Francisco, CA</option>
                 <option value="Walgreens Pickup Station - 1301 Van Ness Ave, SF">Walgreens Locker Station — 1301 Van Ness Ave, San Francisco, CA</option>
-                <option value="Dollar General FedEx OnSite - San Jose Hub">Dollar General FedEx OnSite — San Jose, CA</option>
+                <option value="Dollar General FedEx OnSite - San Jose Hub">FedEx OnSite — San Jose, CA</option>
               </select>
-              <p className="text-[11px] text-neutral-400 mt-1.5">
-                • Packages held for up to 7 business days. Government-issued photo ID required at pickup.
-              </p>
             </div>
           )}
 
@@ -120,28 +166,23 @@ export const DeliveryManager: React.FC = () => {
                 onChange={(e) => setDeliveryWindow(e.target.value)}
                 className="w-full bg-[#050505] border border-white/10 rounded-xl p-3 text-xs font-semibold text-white focus:outline-none focus:border-[#FF6600]"
               >
-                <option value="morning">🌅 Morning Slot (08:00 AM – 10:30 AM)</option>
-                <option value="afternoon">☀️ Midday Slot (12:00 PM – 03:00 PM)</option>
-                <option value="evening">🌆 Evening Slot (04:00 PM – 07:00 PM)</option>
+                <option value="Morning Slot (08:00 AM - 10:30 AM)">Morning Slot (08:00 AM – 10:30 AM)</option>
+                <option value="Midday Slot (12:00 PM - 03:00 PM)">Midday Slot (12:00 PM – 03:00 PM)</option>
+                <option value="Evening Slot (04:00 PM - 07:00 PM)">Evening Slot (04:00 PM – 07:00 PM)</option>
               </select>
             </div>
           )}
 
           {selectedPref === 'instructions' && (
-            <div className="space-y-3">
-              <div>
-                <label className="block text-xs font-bold text-white mb-1">Gate / Door Access Code:</label>
-                <input
-                  type="text"
-                  value={gateCode}
-                  onChange={(e) => setGateCode(e.target.value)}
-                  placeholder="e.g. #4092 or Keypad Code"
-                  className="w-full bg-[#050505] border border-white/10 rounded-xl p-3 text-xs font-mono text-white focus:outline-none focus:border-[#FF6600]"
-                />
-              </div>
-              <p className="text-[11px] text-neutral-400">
-                Courier driver will receive this note directly on their handheld dispatch terminal.
-              </p>
+            <div>
+              <label className="block text-xs font-bold text-white mb-1">Gate / Access Code & Drop Instructions:</label>
+              <input
+                type="text"
+                value={gateCode}
+                onChange={(e) => setGateCode(e.target.value)}
+                placeholder="Enter gate code or placement note"
+                className="w-full bg-[#050505] border border-white/10 rounded-xl p-3 text-xs font-mono text-white focus:outline-none focus:border-[#FF6600]"
+              />
             </div>
           )}
 
@@ -152,39 +193,53 @@ export const DeliveryManager: React.FC = () => {
                 type="text"
                 value={rerouteAddress}
                 onChange={(e) => setRerouteAddress(e.target.value)}
-                placeholder="Enter full street, city, state and zip code"
+                placeholder="Full street address, city, state/province, postal code"
                 className="w-full bg-[#050505] border border-white/10 rounded-xl p-3 text-xs text-white focus:outline-none focus:border-[#FF6600]"
               />
             </div>
           )}
 
           {selectedPref === 'signature' && (
-            <div className="space-y-2">
-              <p className="text-xs text-neutral-300 font-semibold">
-                Signature Option Enabled: Adult Signature (21+) or Direct Signature Required.
-              </p>
-              <p className="text-[11px] text-neutral-400">
-                If not available at delivery, courier will leave a door tag with pickup instructions.
-              </p>
-            </div>
+            <p className="text-xs text-neutral-300 font-medium">
+              Direct / Adult Signature (21+) will be requested from the recipient upon delivery.
+            </p>
           )}
         </div>
 
-        {/* Feedback message */}
-        {savedSuccess && (
+        {errorMsg && (
+          <div className="bg-rose-500/10 border border-rose-500/30 text-rose-300 p-4 rounded-xl text-xs font-semibold flex items-center gap-2">
+            <AlertCircle className="w-4 h-4 shrink-0" />
+            <span>{errorMsg}</span>
+          </div>
+        )}
+
+        {savedRef && (
           <div className="bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 p-4 rounded-xl text-xs font-bold flex items-center gap-2">
             <Check className="w-5 h-5 text-emerald-400 shrink-0" />
-            <span>Delivery preference for package {trackingNumber} successfully transmitted to FedEx Courier Terminal! Reference ID: FDX-PREF-{Math.floor(1000 + Math.random() * 9000)}</span>
+            <span>
+              Delivery preference saved for <span className="font-mono text-white">{trackingNumber}</span>! Reference ID:{' '}
+              <span className="font-mono text-white">{savedRef}</span>
+            </span>
           </div>
         )}
 
         <div className="flex justify-end">
           <button
             type="submit"
-            className="px-8 py-3 rounded-xl bg-[#4D148C] hover:bg-[#6d1bbd] text-white font-bold text-xs uppercase tracking-wider flex items-center gap-2 transition-all shadow-lg shadow-purple-900/30 cursor-pointer"
+            disabled={submitting}
+            className="px-8 py-3 rounded-xl bg-[#4D148C] hover:bg-[#6d1bbd] disabled:opacity-50 text-white font-bold text-xs uppercase tracking-wider flex items-center gap-2 transition-all shadow-lg shadow-purple-900/30 cursor-pointer"
           >
-            <span>Update Delivery Preferences</span>
-            <Check className="w-4 h-4 text-[#FF6600]" />
+            {submitting ? (
+              <>
+                <RefreshCw className="w-4 h-4 animate-spin" />
+                <span>Submitting...</span>
+              </>
+            ) : (
+              <>
+                <span>Update Delivery Preferences</span>
+                <Check className="w-4 h-4 text-[#FF6600]" />
+              </>
+            )}
           </button>
         </div>
       </form>

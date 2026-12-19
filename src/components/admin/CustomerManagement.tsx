@@ -25,8 +25,7 @@ import {
   subscribeToCustomers,
   updateCustomerStatus,
   updateCustomerNotes,
-  saveCustomerProfile,
-  seedCustomersIfEmpty
+  createCustomerByAdmin
 } from '../../services/userService';
 
 interface CustomerManagementProps {
@@ -58,16 +57,16 @@ export const CustomerManagement: React.FC<CustomerManagementProps> = ({
   const [newStatus, setNewStatus] = useState<'Active' | 'VIP'>('Active');
   const [creatingCustomer, setCreatingCustomer] = useState(false);
 
-  useEffect(() => {
-    seedCustomersIfEmpty();
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
+  useEffect(() => {
     const unsub = subscribeToCustomers(
       (list) => {
         setCustomers(list);
         setLoading(false);
       },
       (err) => {
-        console.error('Error fetching customers:', err);
+        setErrorMsg(err.message || 'Unable to load customers.');
         setLoading(false);
       }
     );
@@ -88,25 +87,29 @@ export const CustomerManagement: React.FC<CustomerManagementProps> = ({
     return matchesSearch && matchesStatus;
   });
 
-  const handleStatusChange = async (uid: string, newStatus: 'Active' | 'VIP' | 'Suspended') => {
+  const handleStatusChange = async (uid: string, nextStatus: 'Active' | 'VIP' | 'Suspended') => {
+    setErrorMsg(null);
     try {
-      await updateCustomerStatus(uid, newStatus);
+      const updated = await updateCustomerStatus(uid, nextStatus);
+      setCustomers((prev) => prev.map((c) => (c.uid === uid ? updated : c)));
       if (selectedCustomer && selectedCustomer.uid === uid) {
-        setSelectedCustomer({ ...selectedCustomer, status: newStatus });
+        setSelectedCustomer(updated);
       }
     } catch (err) {
-      console.error('Failed to update customer status:', err);
+      setErrorMsg(err instanceof Error ? err.message : 'Failed to update customer status.');
     }
   };
 
   const handleSaveNotes = async () => {
     if (!selectedCustomer) return;
     setSavingNotes(true);
+    setErrorMsg(null);
     try {
-      await updateCustomerNotes(selectedCustomer.uid, editingNotes);
-      setSelectedCustomer({ ...selectedCustomer, notes: editingNotes });
+      const updated = await updateCustomerNotes(selectedCustomer.uid, editingNotes);
+      setCustomers((prev) => prev.map((c) => (c.uid === updated.uid ? updated : c)));
+      setSelectedCustomer(updated);
     } catch (err) {
-      console.error('Failed to update customer notes:', err);
+      setErrorMsg(err instanceof Error ? err.message : 'Failed to update customer notes.');
     } finally {
       setSavingNotes(false);
     }
@@ -117,9 +120,9 @@ export const CustomerManagement: React.FC<CustomerManagementProps> = ({
     if (!newFullName.trim() || !newEmail.trim()) return;
 
     setCreatingCustomer(true);
+    setErrorMsg(null);
     try {
-      const generatedUid = `cust_${Date.now()}`;
-      await saveCustomerProfile(generatedUid, {
+      const created = await createCustomerByAdmin({
         fullName: newFullName.trim(),
         email: newEmail.trim(),
         phone: newPhone.trim(),
@@ -127,6 +130,7 @@ export const CustomerManagement: React.FC<CustomerManagementProps> = ({
         address: newAddress.trim(),
         status: newStatus
       });
+      setCustomers((prev) => [created, ...prev]);
 
       // Reset form
       setNewFullName('');
@@ -136,7 +140,7 @@ export const CustomerManagement: React.FC<CustomerManagementProps> = ({
       setNewAddress('');
       setIsAddModalOpen(false);
     } catch (err) {
-      console.error('Failed to add customer:', err);
+      setErrorMsg(err instanceof Error ? err.message : 'Failed to create customer account.');
     } finally {
       setCreatingCustomer(false);
     }
@@ -170,6 +174,15 @@ export const CustomerManagement: React.FC<CustomerManagementProps> = ({
           <span>Add New Customer</span>
         </button>
       </div>
+
+      {errorMsg && (
+        <div className="bg-rose-500/10 border border-rose-500/30 text-rose-300 px-4 py-3 rounded-xl text-xs font-semibold flex items-center justify-between gap-2">
+          <span>{errorMsg}</span>
+          <button onClick={() => setErrorMsg(null)} className="opacity-70 hover:opacity-100">
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+      )}
 
       {/* Metrics Summary Bar */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
@@ -322,7 +335,7 @@ export const CustomerManagement: React.FC<CustomerManagementProps> = ({
                     <td className="p-4 text-right space-x-2">
                       {onOpenCustomerChat && (
                         <button
-                          onClick={() => onOpenCustomerChat(`chat_${cust.uid}`)}
+                          onClick={() => onOpenCustomerChat(`chat-${cust.uid}`)}
                           className="px-2.5 py-1.5 rounded-lg bg-purple-500/10 hover:bg-purple-500/20 border border-purple-500/30 text-purple-300 text-[11px] font-medium transition-colors cursor-pointer"
                           title="Open Live Chat Support"
                         >
@@ -441,7 +454,7 @@ export const CustomerManagement: React.FC<CustomerManagementProps> = ({
                 {onOpenCustomerChat && (
                   <button
                     onClick={() => {
-                      const cid = `chat_${selectedCustomer.uid}`;
+                      const cid = `chat-${selectedCustomer.uid}`;
                       setSelectedCustomer(null);
                       onOpenCustomerChat(cid);
                     }}
@@ -507,7 +520,7 @@ export const CustomerManagement: React.FC<CustomerManagementProps> = ({
                     required
                     value={newEmail}
                     onChange={(e) => setNewEmail(e.target.value)}
-                    placeholder="katherine@logix.com"
+                    placeholder="customer@company.com"
                     className="w-full bg-[#121212] text-white placeholder-neutral-600 rounded-xl px-3 py-2 text-xs border border-white/10 focus:border-[#FF6600] focus:ring-1 focus:ring-[#FF6600] focus:outline-none"
                   />
                 </div>

@@ -1,293 +1,291 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
-import {
-  signInWithCustomToken,
-  signOut,
-  onAuthStateChanged,
-  createUserWithEmailAndPassword,
-  signInWithEmailAndPassword,
-  updateProfile,
-  User
-} from 'firebase/auth';
-import { auth } from '../firebase';
-import { CustomerProfile } from '../types';
-import { saveCustomerProfile, getUserProfile } from '../services/userService';
+import React, { createContext, useContext, useEffect, useState, useCallback } from 'react';
+import { AdminAccount, AdminUser, CustomerProfile, AppConfig } from '../types';
+import { apiRequest } from '../services/api';
+
+interface AdminAuthStatusResponse {
+  needsSetup: boolean;
+  envAuthEnabled: boolean;
+  passcodeModeEnabled: boolean;
+  authenticated: boolean;
+  admin: AdminAccount | null;
+}
 
 interface AuthContextType {
+  appConfig: AppConfig;
+  adminUser: AdminUser | null;
   isAdmin: boolean;
-  currentUser: User | null;
+  isSuperAdmin: boolean;
+  needsAdminSetup: boolean;
+  passcodeModeEnabled: boolean;
   customerProfile: CustomerProfile | null;
+  isCustomer: boolean;
   loading: boolean;
-  loginWithPasscode: (passcode: string) => Promise<{ success: boolean; error?: string }>;
+  adminAuthReady: boolean;
+  loginAdminWithCredentials: (email: string, password: string) => Promise<{ success: boolean; error?: string }>;
+  loginAdminWithPasscode: (passcode: string) => Promise<{ success: boolean; error?: string }>;
+  loginAdminPanel: (slug: string, passcode: string) => Promise<{ success: boolean; error?: string }>;
+  setupSuperAdmin: (name: string, email: string, password: string) => Promise<{ success: boolean; error?: string }>;
+  logoutAdmin: () => Promise<void>;
+  refreshAdminAuth: () => Promise<void>;
   signUpCustomer: (
-    email: string,
-    pass: string,
     fullName: string,
+    email: string,
+    password: string,
     phone?: string,
     company?: string,
     address?: string
   ) => Promise<{ success: boolean; error?: string }>;
-  loginCustomer: (email: string, pass: string) => Promise<{ success: boolean; error?: string }>;
+  loginCustomer: (email: string, password: string) => Promise<{ success: boolean; error?: string }>;
   logoutUser: () => Promise<void>;
-  logoutAdmin: () => Promise<void>;
-  refreshProfile: () => Promise<void>;
 }
 
-const AuthContext = createContext<AuthContextType>({
-  isAdmin: false,
-  currentUser: null,
-  customerProfile: null,
-  loading: true,
-  loginWithPasscode: async () => ({ success: false }),
-  signUpCustomer: async () => ({ success: false }),
-  loginCustomer: async () => ({ success: false }),
-  logoutUser: async () => {},
-  logoutAdmin: async () => {},
-  refreshProfile: async () => {}
-});
+const DEFAULT_CONFIG: AppConfig = {
+  adminPath: '/FedEx-Admin',
+  storageMode: 'memory',
+  cloudinaryEnabled: false,
+};
+
+const AuthContext = createContext<AuthContextType | undefined>(undefined);
+
+function mapAdminAccountToUser(account: AdminAccount): AdminUser {
+  return {
+    id: account.id,
+    name: account.name,
+    email: account.email,
+    role: account.role,
+    slug: account.slug,
+    accessScope: account.accessScope || 'all',
+    isAdmin: true,
+    isSuperAdmin: account.role === 'super_admin',
+  };
+}
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [isAdmin, setIsAdmin] = useState<boolean>(() => {
-    return localStorage.getItem('logitrack_admin_auth') === 'true';
-  });
-  const [currentUser, setCurrentUser] = useState<User | null>(null);
+  const [appConfig, setAppConfig] = useState<AppConfig>(DEFAULT_CONFIG);
+  const [adminUser, setAdminUser] = useState<AdminUser | null>(null);
+  const [needsAdminSetup, setNeedsAdminSetup] = useState(false);
+  const [passcodeModeEnabled, setPasscodeModeEnabled] = useState(false);
   const [customerProfile, setCustomerProfile] = useState<CustomerProfile | null>(null);
-  const [loading, setLoading] = useState<boolean>(true);
+  const [loading, setLoading] = useState(true);
+  const [adminAuthReady, setAdminAuthReady] = useState(false);
 
-  // Load customer profile when currentUser changes or from stored session
-  useEffect(() => {
-    const unsub = onAuthStateChanged(auth, async (user) => {
-      setCurrentUser(user);
-      if (user) {
-        // Try fetching customer profile from Firestore
-        const prof = await getUserProfile(user.uid);
-        if (prof) {
-          setCustomerProfile(prof);
-          if (prof.role === 'admin') {
-            setIsAdmin(true);
-            localStorage.setItem('logitrack_admin_auth', 'true');
-          }
-        } else {
-          // Create basic profile if user logged in via auth without doc
-          const newProf = await saveCustomerProfile(user.uid, {
-            fullName: user.displayName || user.email?.split('@')[0] || 'Customer',
-            email: user.email || ''
-          });
-          setCustomerProfile(newProf);
-        }
+  const refreshAdminAuth = useCallback(async () => {
+    try {
+      const status = await apiRequest<AdminAuthStatusResponse>('/api/admin/auth/status');
+      setNeedsAdminSetup(Boolean(status.needsSetup));
+      setPasscodeModeEnabled(Boolean(status.passcodeModeEnabled));
+      if (status.authenticated && status.admin) {
+        setAdminUser(mapAdminAccountToUser(status.admin));
       } else {
-        const storedUid = localStorage.getItem('logitrack_customer_uid');
-        if (storedUid) {
-          const prof = await getUserProfile(storedUid);
-          if (prof) {
-            setCustomerProfile(prof);
-          } else {
-            setCustomerProfile(null);
-          }
-        } else {
-          setCustomerProfile(null);
-        }
+        setAdminUser(null);
       }
-      setLoading(false);
-    });
-
-    return () => unsub();
+    } catch {
+      setAdminUser(null);
+    } finally {
+      setAdminAuthReady(true);
+    }
   }, []);
 
-  const refreshProfile = async () => {
-    if (currentUser) {
-      const prof = await getUserProfile(currentUser.uid);
-      if (prof) setCustomerProfile(prof);
-    } else {
-      const storedUid = localStorage.getItem('logitrack_customer_uid');
-      if (storedUid) {
-        const prof = await getUserProfile(storedUid);
-        if (prof) setCustomerProfile(prof);
-      }
-    }
-  };
-
-  const signUpCustomer = async (
-    email: string,
-    pass: string,
-    fullName: string,
-    phone?: string,
-    company?: string,
-    address?: string
-  ) => {
-    try {
-      let userUid = '';
+  useEffect(() => {
+    let mounted = true;
+    const boot = async () => {
       try {
-        const userCred = await createUserWithEmailAndPassword(auth, email, pass);
-        if (userCred.user) {
-          userUid = userCred.user.uid;
-          await updateProfile(userCred.user, { displayName: fullName });
+        const [configRes, custRes, adminRes] = await Promise.allSettled([
+          apiRequest<AppConfig>('/api/config'),
+          apiRequest<{ customer: CustomerProfile | null }>('/api/auth/me'),
+          apiRequest<AdminAuthStatusResponse>('/api/admin/auth/status'),
+        ]);
+
+        if (!mounted) return;
+
+        if (configRes.status === 'fulfilled' && configRes.value) {
+          setAppConfig(configRes.value);
         }
-      } catch (authErr: any) {
-        console.warn('Firebase Auth SDK sign up notice, proceeding with direct profile registration:', authErr);
-        if (
-          authErr.code === 'auth/operation-not-allowed' ||
-          authErr.code === 'auth/admin-restricted-operation' ||
-          authErr.code === 'auth/configuration-not-found'
-        ) {
-          // Generate deterministic clean UID for fallback registration
-          userUid = `cust_${email.replace(/[^a-zA-Z0-9]/g, '_')}`;
-        } else if (authErr.code === 'auth/email-already-in-use') {
-          return {
-            success: false,
-            error: 'This email is already registered. Please sign in instead.'
-          };
-        } else if (authErr.code === 'auth/weak-password') {
-          return {
-            success: false,
-            error: 'Password must be at least 6 characters long.'
-          };
-        } else {
-          userUid = `cust_${email.replace(/[^a-zA-Z0-9]/g, '_')}`;
+
+        if (custRes.status === 'fulfilled') {
+          setCustomerProfile(custRes.value.customer || null);
         }
-      }
 
-      if (userUid) {
-        const newProf = await saveCustomerProfile(userUid, {
-          fullName,
-          email,
-          phone,
-          company,
-          address,
-          status: 'Active'
-        });
-        setCustomerProfile(newProf);
-        localStorage.setItem('logitrack_customer_uid', userUid);
-        return { success: true };
-      }
-
-      return { success: false, error: 'Registration failed. Please try again.' };
-    } catch (err: any) {
-      console.error('Sign up error:', err);
-      return { success: false, error: err.message || 'Failed to create customer account.' };
-    }
-  };
-
-  const loginCustomer = async (email: string, pass: string) => {
-    try {
-      let userUid = '';
-      try {
-        const userCred = await signInWithEmailAndPassword(auth, email, pass);
-        if (userCred.user) {
-          userUid = userCred.user.uid;
+        if (adminRes.status === 'fulfilled') {
+          setNeedsAdminSetup(Boolean(adminRes.value.needsSetup));
+          setPasscodeModeEnabled(Boolean(adminRes.value.passcodeModeEnabled));
+          setAdminUser(
+            adminRes.value.authenticated && adminRes.value.admin
+              ? mapAdminAccountToUser(adminRes.value.admin)
+              : null
+          );
         }
-      } catch (authErr: any) {
-        console.warn('Firebase Auth SDK sign in notice, attempting profile lookup:', authErr);
-        // Fallback UID lookup
-        userUid = `cust_${email.replace(/[^a-zA-Z0-9]/g, '_')}`;
-      }
-
-      if (userUid) {
-        let prof = await getUserProfile(userUid);
-        if (!prof) {
-          // If not found by fallback UID, create active customer profile
-          prof = await saveCustomerProfile(userUid, {
-            fullName: email.split('@')[0],
-            email,
-            status: 'Active'
-          });
-        }
-        setCustomerProfile(prof);
-        localStorage.setItem('logitrack_customer_uid', userUid);
-        return { success: true };
-      }
-
-      return { success: false, error: 'Invalid login credentials.' };
-    } catch (err: any) {
-      console.error('Login error:', err);
-      return { success: false, error: 'Incorrect email or password.' };
-    }
-  };
-
-  const loginWithPasscode = async (passcode: string) => {
-    const trimmed = passcode.trim();
-    const cleanInput = trimmed.replace(/[^a-zA-Z0-9]/g, '');
-    const isDirectMatch = trimmed === '292009' || trimmed === '29-2-0-0-9' || cleanInput === '292009';
-
-    try {
-      const response = await fetch('/api/admin/login', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({ passcode: trimmed })
-      });
-
-      if (response.ok) {
-        const data = await response.json();
-
-        if (data.success) {
-          if (data.customToken) {
-            try {
-              await signInWithCustomToken(auth, data.customToken);
-            } catch (fbErr) {
-              console.warn('Custom token sign in failed, using verified session:', fbErr);
-            }
-          }
-
-          setIsAdmin(true);
-          localStorage.setItem('logitrack_admin_auth', 'true');
-          return { success: true };
-        } else if (!isDirectMatch) {
-          return {
-            success: false,
-            error: data.error || 'Invalid administrator access credential.'
-          };
+      } finally {
+        if (mounted) {
+          setAdminAuthReady(true);
+          setLoading(false);
         }
       }
-    } catch (error: any) {
-      console.warn('Server authentication request failed, validating via passcode:', error);
-    }
-
-    if (isDirectMatch) {
-      setIsAdmin(true);
-      localStorage.setItem('logitrack_admin_auth', 'true');
-      return { success: true };
-    }
-
-    return {
-      success: false,
-      error: 'Invalid administrator access credential.'
     };
+
+    boot();
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
+  const loginAdminWithCredentials = async (
+    email: string,
+    password: string
+  ): Promise<{ success: boolean; error?: string }> => {
+    try {
+      const data = await apiRequest<{ admin: AdminAccount }>('/api/admin/auth/login', {
+        method: 'POST',
+        body: JSON.stringify({ email, password }),
+      });
+      setAdminUser(mapAdminAccountToUser(data.admin));
+      setNeedsAdminSetup(false);
+      return { success: true };
+    } catch (err) {
+      return {
+        success: false,
+        error: err instanceof Error ? err.message : 'Unable to sign in. Please check your credentials.',
+      };
+    }
   };
 
-  const logoutUser = async () => {
+  const loginAdminWithPasscode = async (passcode: string): Promise<{ success: boolean; error?: string }> => {
     try {
-      await signOut(auth);
-    } catch (e) {
-      console.warn('Sign out error:', e);
+      const data = await apiRequest<{ admin: AdminAccount }>('/api/admin/auth/login', {
+        method: 'POST',
+        body: JSON.stringify({ passcode }),
+      });
+      setAdminUser(mapAdminAccountToUser(data.admin));
+      setNeedsAdminSetup(false);
+      return { success: true };
+    } catch (err) {
+      return {
+        success: false,
+        error: err instanceof Error ? err.message : 'Invalid access credentials.',
+      };
     }
-    setCustomerProfile(null);
-    localStorage.removeItem('logitrack_customer_uid');
+  };
+
+  const loginAdminPanel = async (
+    slug: string,
+    passcode: string
+  ): Promise<{ success: boolean; error?: string }> => {
+    try {
+      const data = await apiRequest<{ admin: AdminAccount }>('/api/panel/login', {
+        method: 'POST',
+        body: JSON.stringify({ slug, passcode }),
+      });
+      setAdminUser(mapAdminAccountToUser(data.admin));
+      setNeedsAdminSetup(false);
+      return { success: true };
+    } catch (err) {
+      return {
+        success: false,
+        error: err instanceof Error ? err.message : 'Incorrect passcode for this admin panel.',
+      };
+    }
+  };
+
+  const setupSuperAdmin = async (
+    name: string,
+    email: string,
+    password: string
+  ): Promise<{ success: boolean; error?: string }> => {
+    try {
+      const data = await apiRequest<{ admin: AdminAccount }>('/api/admin/auth/setup', {
+        method: 'POST',
+        body: JSON.stringify({ name, email, password }),
+      });
+      setAdminUser(mapAdminAccountToUser(data.admin));
+      setNeedsAdminSetup(false);
+      return { success: true };
+    } catch (err) {
+      return {
+        success: false,
+        error: err instanceof Error ? err.message : 'Setup failed. Please try again.',
+      };
+    }
   };
 
   const logoutAdmin = async () => {
     try {
-      await signOut(auth);
-    } catch (e) {
-      console.warn('Sign out error:', e);
+      await apiRequest('/api/admin/auth/logout', { method: 'POST' });
+    } catch {
+      // clear local state regardless
     }
-    setIsAdmin(false);
-    localStorage.removeItem('logitrack_admin_auth');
+    setAdminUser(null);
+  };
+
+  const signUpCustomer = async (
+    fullName: string,
+    email: string,
+    password: string,
+    phone?: string,
+    company?: string,
+    address?: string
+  ): Promise<{ success: boolean; error?: string }> => {
+    try {
+      const data = await apiRequest<{ customer: CustomerProfile }>('/api/auth/register', {
+        method: 'POST',
+        body: JSON.stringify({ fullName, email, password, phone, company, address }),
+      });
+      setCustomerProfile(data.customer);
+      return { success: true };
+    } catch (err) {
+      return {
+        success: false,
+        error: err instanceof Error ? err.message : 'Sign up failed. Please try again.',
+      };
+    }
+  };
+
+  const loginCustomer = async (email: string, password: string): Promise<{ success: boolean; error?: string }> => {
+    try {
+      const data = await apiRequest<{ customer: CustomerProfile }>('/api/auth/login', {
+        method: 'POST',
+        body: JSON.stringify({ email, password }),
+      });
+      setCustomerProfile(data.customer);
+      return { success: true };
+    } catch (err) {
+      return {
+        success: false,
+        error: err instanceof Error ? err.message : 'Invalid email or password.',
+      };
+    }
+  };
+
+  const logoutUser = async () => {
+    try {
+      await apiRequest('/api/auth/logout', { method: 'POST' });
+    } catch {
+      // clear local state regardless
+    }
+    setCustomerProfile(null);
   };
 
   return (
     <AuthContext.Provider
       value={{
-        isAdmin,
-        currentUser,
+        appConfig,
+        adminUser,
+        isAdmin: Boolean(adminUser),
+        isSuperAdmin: Boolean(adminUser?.isSuperAdmin),
+        needsAdminSetup,
+        passcodeModeEnabled,
         customerProfile,
+        isCustomer: Boolean(customerProfile),
         loading,
-        loginWithPasscode,
+        adminAuthReady,
+        loginAdminWithCredentials,
+        loginAdminWithPasscode,
+        loginAdminPanel,
+        setupSuperAdmin,
+        logoutAdmin,
+        refreshAdminAuth,
         signUpCustomer,
         loginCustomer,
         logoutUser,
-        logoutAdmin,
-        refreshProfile
       }}
     >
       {children}
@@ -295,4 +293,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   );
 };
 
-export const useAuth = () => useContext(AuthContext);
+export const useAuth = () => {
+  const ctx = useContext(AuthContext);
+  if (!ctx) throw new Error('useAuth must be used within AuthProvider');
+  return ctx;
+};

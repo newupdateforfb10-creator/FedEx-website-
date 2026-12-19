@@ -3,21 +3,18 @@ import {
   MessageSquare,
   Search,
   Send,
-  User,
-  ShieldCheck,
-  Clock,
-  CheckCheck,
-  Sparkles,
   Headphones,
-  RefreshCw,
-  ArrowLeft
+  ArrowLeft,
+  CheckCircle2,
+  RotateCcw,
 } from 'lucide-react';
 import { ChatMessage, SupportChatSession } from '../../types';
 import {
-  subscribeToAllSupportChats,
-  subscribeToChatMessages,
-  sendChatMessage,
-  markChatReadByAdmin
+  subscribeToAllChats,
+  subscribeToAdminChatMessages,
+  sendAdminReply,
+  markAdminChatRead,
+  updateAdminChatStatus,
 } from '../../services/chatService';
 
 interface AdminSupportChatProps {
@@ -31,48 +28,36 @@ export const AdminSupportChat: React.FC<AdminSupportChatProps> = ({ initialChatI
   const [inputText, setInputText] = useState('');
   const [searchTerm, setSearchTerm] = useState('');
   const [sending, setSending] = useState(false);
+  const [sendError, setSendError] = useState<string | null>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
-  // Subscribe to all chat sessions
   useEffect(() => {
-    const unsub = subscribeToAllSupportChats(
-      (chatList) => {
-        setChats(chatList);
-        if (!selectedChatId && chatList.length > 0) {
-          setSelectedChatId(chatList[0].chatId);
-        }
-      },
-      (err) => console.error('Error fetching support chats:', err)
-    );
-
+    const unsub = subscribeToAllChats((chatList) => {
+      setChats(chatList);
+      setSelectedChatId((prev) => {
+        if (prev) return prev;
+        return chatList.length > 0 ? chatList[0].chatId : null;
+      });
+    });
     return () => unsub();
   }, []);
 
-  // Update selectedChatId if initialChatId changes from prop
   useEffect(() => {
     if (initialChatId) {
       setSelectedChatId(initialChatId);
     }
   }, [initialChatId]);
 
-  // Subscribe to messages of selected chat
   useEffect(() => {
     if (!selectedChatId) return;
+    markAdminChatRead(selectedChatId).catch(() => {});
 
-    markChatReadByAdmin(selectedChatId);
-
-    const unsub = subscribeToChatMessages(
-      selectedChatId,
-      (updatedMsgs) => {
-        setMessages(updatedMsgs);
-      },
-      (err) => console.error(`Error loading messages for ${selectedChatId}:`, err)
-    );
-
+    const unsub = subscribeToAdminChatMessages(selectedChatId, (updatedMsgs) => {
+      setMessages(updatedMsgs);
+    });
     return () => unsub();
   }, [selectedChatId]);
 
-  // Auto scroll to bottom of chat
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages]);
@@ -80,23 +65,33 @@ export const AdminSupportChat: React.FC<AdminSupportChatProps> = ({ initialChatI
   const activeSession = chats.find((c) => c.chatId === selectedChatId);
 
   const handleSendMessage = async (textToSend?: string) => {
-    const text = textToSend || inputText;
-    if (!text.trim() || !selectedChatId) return;
+    const text = (textToSend ?? inputText).trim();
+    if (!text || !selectedChatId) return;
 
     setInputText('');
+    setSendError(null);
     setSending(true);
-
     try {
-      await sendChatMessage(
-        selectedChatId,
-        'admin',
-        'FedEx Dispatch Specialist',
-        text
-      );
+      const msg = await sendAdminReply(selectedChatId, text);
+      setMessages((prev) => (prev.some((m) => m.id === msg.id) ? prev : [...prev, msg]));
     } catch (err) {
-      console.error('Failed to send admin chat response:', err);
+      setSendError(err instanceof Error ? err.message : 'Failed to send reply. Please try again.');
+      if (textToSend === undefined) {
+        setInputText(text);
+      }
     } finally {
       setSending(false);
+    }
+  };
+
+  const handleToggleResolved = async () => {
+    if (!activeSession) return;
+    const nextStatus = activeSession.status === 'resolved' ? 'open' : 'resolved';
+    try {
+      const updated = await updateAdminChatStatus(activeSession.chatId, nextStatus);
+      setChats((prev) => prev.map((c) => (c.chatId === updated.chatId ? updated : c)));
+    } catch {
+      // ignore
     }
   };
 
@@ -108,10 +103,10 @@ export const AdminSupportChat: React.FC<AdminSupportChatProps> = ({ initialChatI
   );
 
   return (
-    <div className="h-[75vh] min-h-[500px] bg-[#0A0A0A] border border-white/10 rounded-2xl overflow-hidden flex flex-col md:flex-row shadow-2xl font-sans">
+    <div className="h-[75vh] min-h-[500px] bg-[#0A0A0C] border border-white/10 rounded-2xl overflow-hidden flex flex-col md:flex-row shadow-2xl font-sans">
       {/* Left Conversations Sidebar */}
       <div
-        className={`w-full md:w-80 border-r border-white/10 flex flex-col bg-[#0D0D0D] ${
+        className={`w-full md:w-80 border-r border-white/10 flex flex-col bg-[#0D0D10] ${
           selectedChatId ? 'hidden md:flex' : 'flex'
         }`}
       >
@@ -121,8 +116,8 @@ export const AdminSupportChat: React.FC<AdminSupportChatProps> = ({ initialChatI
               <Headphones className="w-4 h-4 text-[#FF6600]" />
               <span>Customer Live Support</span>
             </h3>
-            <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 font-bold border border-emerald-500/30">
-              {chats.length} Sessions
+            <span className="text-[10px] px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-400 font-bold border border-emerald-500/30">
+              {chats.length} Chats
             </span>
           </div>
 
@@ -132,8 +127,8 @@ export const AdminSupportChat: React.FC<AdminSupportChatProps> = ({ initialChatI
               type="text"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              placeholder="Search chat sessions..."
-              className="w-full bg-[#18181b] text-white placeholder-neutral-500 rounded-xl pl-8 pr-3 py-1.5 text-xs border border-white/10 focus:border-[#FF6600] focus:ring-1 focus:ring-[#FF6600] focus:outline-none"
+              placeholder="Search conversations..."
+              className="w-full bg-[#18181b] text-white placeholder-neutral-500 rounded-xl pl-8 pr-3 py-1.5 text-xs border border-white/10 focus:border-[#FF6600] focus:outline-none"
             />
           </div>
         </div>
@@ -141,7 +136,7 @@ export const AdminSupportChat: React.FC<AdminSupportChatProps> = ({ initialChatI
         <div className="flex-1 overflow-y-auto divide-y divide-white/5">
           {filteredChats.length === 0 ? (
             <div className="p-6 text-center text-xs text-neutral-500">
-              No active support chats found.
+              No active support chats yet.
             </div>
           ) : (
             filteredChats.map((c) => {
@@ -159,7 +154,7 @@ export const AdminSupportChat: React.FC<AdminSupportChatProps> = ({ initialChatI
                   <div className="relative shrink-0 w-9 h-9 rounded-full bg-[#4D148C] border border-purple-400/40 flex items-center justify-center font-bold text-white text-xs">
                     {c.userName.charAt(0).toUpperCase()}
                     {c.unreadAdmin && (
-                      <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-[#FF6600] ring-2 ring-[#0D0D0D]" />
+                      <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-[#FF6600] ring-2 ring-[#0D0D10]" />
                     )}
                   </div>
 
@@ -172,7 +167,7 @@ export const AdminSupportChat: React.FC<AdminSupportChatProps> = ({ initialChatI
                         {c.lastMessageTime
                           ? new Date(c.lastMessageTime).toLocaleTimeString([], {
                               hour: '2-digit',
-                              minute: '2-digit'
+                              minute: '2-digit',
                             })
                           : ''}
                       </span>
@@ -197,39 +192,54 @@ export const AdminSupportChat: React.FC<AdminSupportChatProps> = ({ initialChatI
       >
         {activeSession ? (
           <>
-            {/* Active Thread Header */}
-            <div className="p-3 sm:p-4 bg-[#0d0d0d] border-b border-white/10 flex items-center justify-between">
-              <div className="flex items-center gap-2 sm:gap-3">
+            <div className="p-3 sm:p-4 bg-[#0d0d10] border-b border-white/10 flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2 sm:gap-3 min-w-0">
                 <button
                   onClick={() => setSelectedChatId(null)}
-                  className="md:hidden p-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-neutral-300 mr-1 cursor-pointer"
+                  className="md:hidden p-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-neutral-300 cursor-pointer"
                   title="Back to Chat List"
                 >
                   <ArrowLeft className="w-4 h-4 text-[#FF6600]" />
                 </button>
 
-                <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-[#4D148C] border border-[#FF6600]/40 flex items-center justify-center font-bold text-white text-xs sm:text-sm shrink-0">
+                <div className="w-9 h-9 rounded-full bg-[#4D148C] border border-[#FF6600]/40 flex items-center justify-center font-bold text-white text-xs shrink-0">
                   {activeSession.userName.charAt(0).toUpperCase()}
                 </div>
                 <div className="min-w-0">
                   <h4 className="text-xs font-bold text-white flex items-center gap-2 truncate">
                     <span className="truncate">{activeSession.userName}</span>
-                    <span className="text-[10px] px-2 py-0.5 rounded bg-purple-500/20 text-purple-300 font-semibold border border-purple-500/30 shrink-0">
-                      Customer
+                    <span
+                      className={`text-[10px] px-2 py-0.5 rounded font-semibold border shrink-0 ${
+                        activeSession.status === 'resolved'
+                          ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
+                          : 'bg-purple-500/20 text-purple-300 border-purple-500/30'
+                      }`}
+                    >
+                      {activeSession.status === 'resolved' ? 'Resolved' : 'Open'}
                     </span>
                   </h4>
                   <p className="text-[10px] text-neutral-400 truncate">{activeSession.userEmail}</p>
                 </div>
               </div>
 
-              <div className="text-right shrink-0">
-                <span className="text-[10px] text-emerald-400 font-mono bg-emerald-500/10 px-2 py-1 rounded-lg border border-emerald-500/30 hidden sm:inline-block">
-                  ● Real-Time Sync
-                </span>
-              </div>
+              <button
+                onClick={handleToggleResolved}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-[11px] font-semibold text-neutral-200 cursor-pointer shrink-0"
+              >
+                {activeSession.status === 'resolved' ? (
+                  <>
+                    <RotateCcw className="w-3.5 h-3.5 text-[#FF6600]" />
+                    <span>Reopen</span>
+                  </>
+                ) : (
+                  <>
+                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
+                    <span>Mark Resolved</span>
+                  </>
+                )}
+              </button>
             </div>
 
-            {/* Messages Canvas */}
             <div className="flex-1 p-4 overflow-y-auto space-y-3 bg-[#050505]">
               {messages.map((msg) => {
                 const isAdmin = msg.sender === 'admin';
@@ -245,7 +255,7 @@ export const AdminSupportChat: React.FC<AdminSupportChatProps> = ({ initialChatI
                         {msg.timestamp
                           ? new Date(msg.timestamp).toLocaleTimeString([], {
                               hour: '2-digit',
-                              minute: '2-digit'
+                              minute: '2-digit',
                             })
                           : ''}
                       </span>
@@ -266,43 +276,48 @@ export const AdminSupportChat: React.FC<AdminSupportChatProps> = ({ initialChatI
               <div ref={messagesEndRef} />
             </div>
 
-            {/* Canned Admin Responses */}
-            <div className="px-4 py-2 bg-[#0d0d0d] border-t border-white/5 flex gap-2 overflow-x-auto no-scrollbar text-xs">
-              <span className="text-[10px] text-neutral-500 self-center font-bold">Quick Reply:</span>
+            {/* Quick Reply Chips */}
+            <div className="px-4 py-2 bg-[#0d0d10] border-t border-white/5 flex gap-2 overflow-x-auto no-scrollbar text-xs">
+              <span className="text-[10px] text-neutral-500 self-center font-bold shrink-0">Quick Reply:</span>
               <button
                 onClick={() => handleSendMessage('Your package is on schedule for standard delivery.')}
                 className="shrink-0 px-2.5 py-1 bg-white/5 hover:bg-white/10 border border-white/10 rounded-lg text-[10px] text-neutral-300 transition-colors cursor-pointer"
               >
-                ✅ On Schedule
+                On Schedule
               </button>
               <button
                 onClick={() => handleSendMessage('Customs documentation has been verified by dispatch.')}
                 className="shrink-0 px-2.5 py-1 bg-white/5 hover:bg-white/10 border border-white/10 rounded-lg text-[10px] text-neutral-300 transition-colors cursor-pointer"
               >
-                🛃 Customs Verified
+                Customs Verified
               </button>
               <button
-                onClick={() => handleSendMessage('Our local facility driver will contact you prior to arrival.')}
+                onClick={() => handleSendMessage('Our local courier team will contact you prior to arrival.')}
                 className="shrink-0 px-2.5 py-1 bg-white/5 hover:bg-white/10 border border-white/10 rounded-lg text-[10px] text-neutral-300 transition-colors cursor-pointer"
               >
-                🚚 Driver Dispatch
+                Driver Dispatch
               </button>
             </div>
 
-            {/* Input Controls */}
+            {sendError && (
+              <div className="px-4 py-2 bg-rose-500/10 border-t border-rose-500/30 text-rose-300 text-xs">
+                {sendError}
+              </div>
+            )}
+
             <form
               onSubmit={(e) => {
                 e.preventDefault();
                 handleSendMessage();
               }}
-              className="p-3 bg-[#0d0d0d] border-t border-white/10 flex items-center gap-2"
+              className="p-3 bg-[#0d0d10] border-t border-white/10 flex items-center gap-2"
             >
               <input
                 type="text"
                 value={inputText}
                 onChange={(e) => setInputText(e.target.value)}
                 placeholder="Type response to customer..."
-                className="flex-1 bg-[#18181b] text-white placeholder-neutral-500 rounded-xl px-4 py-2.5 text-xs border border-white/10 focus:border-[#FF6600] focus:ring-1 focus:ring-[#FF6600] focus:outline-none"
+                className="flex-1 bg-[#18181b] text-white placeholder-neutral-500 rounded-xl px-4 py-2.5 text-xs border border-white/10 focus:border-[#FF6600] focus:outline-none"
               />
               <button
                 type="submit"
@@ -319,7 +334,7 @@ export const AdminSupportChat: React.FC<AdminSupportChatProps> = ({ initialChatI
             <MessageSquare className="w-12 h-12 mb-3 text-neutral-600" />
             <h4 className="text-sm font-bold text-neutral-400">Select a Customer Chat</h4>
             <p className="text-xs text-neutral-500 mt-1 max-w-xs">
-              Choose an active support session from the list on the left to start live messaging.
+              Choose an active support session from the left to reply to customers.
             </p>
           </div>
         )}

@@ -3,17 +3,17 @@ import {
   LayoutDashboard,
   PackagePlus,
   Boxes,
-  RefreshCw,
   Settings,
   LogOut,
-  Package,
   Menu,
   X,
-  ShieldCheck,
   ChevronRight,
-  Truck,
   Users,
-  Headphones
+  Headphones,
+  ShieldCheck,
+  CalendarClock,
+  Crown,
+  UserCog,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 
@@ -26,19 +26,24 @@ interface AdminSidebarProps {
 export const AdminSidebar: React.FC<AdminSidebarProps> = ({
   currentTab,
   onSelectTab,
-  onLogout
+  onLogout,
 }) => {
   const [mobileOpen, setMobileOpen] = useState(false);
-  const { logoutAdmin } = useAuth();
+  const { logoutAdmin, adminUser, isSuperAdmin } = useAuth();
 
   const NAV_ITEMS = [
     { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
     { id: 'shipments', label: 'All Shipments', icon: Boxes },
     { id: 'create', label: 'Create Shipment', icon: PackagePlus },
-    { id: 'customers', label: 'Customer Accounts', icon: Users },
-    { id: 'chat', label: 'Live Support Chat', icon: Headphones },
-    { id: 'updates', label: 'Live Updates', icon: RefreshCw },
-    { id: 'settings', label: 'Settings & Seeds', icon: Settings }
+    { id: 'pickups', label: 'Pickups & Delivery', icon: CalendarClock },
+    { id: 'customers', label: 'Customers', icon: Users },
+    { id: 'chat', label: 'Live Support', icon: Headphones },
+    ...(isSuperAdmin
+      ? [
+          { id: 'admins', label: 'Admin Panels', icon: ShieldCheck },
+          { id: 'settings', label: 'Settings & Storage', icon: Settings },
+        ]
+      : []),
   ];
 
   const handleNavClick = (tabId: string) => {
@@ -51,14 +56,21 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
     onLogout();
   };
 
+  const initials = (adminUser?.name || 'FX')
+    .split(' ')
+    .map((p) => p[0])
+    .join('')
+    .slice(0, 2)
+    .toUpperCase();
+
   return (
     <>
       {/* Mobile Top Header Bar & Quick Tabs */}
       <div className="lg:hidden sticky top-0 z-30 bg-[#0a0a0c] border-b border-purple-900/30 shadow-md">
         <div className="px-4 py-3 flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <img src="/fedex-logo-white.svg" alt="FedEx Logistics Admin" className="h-7 w-auto object-contain" />
-            <span className="text-[10px] text-purple-400 font-bold block truncate border-l border-white/10 pl-2">
+          <div className="flex items-center gap-2 min-w-0">
+            <img src="/fedex-logo-white.svg" alt="FedEx Logistics" className="h-7 w-auto object-contain shrink-0" />
+            <span className="text-[10px] text-purple-300 font-bold block truncate border-l border-white/10 pl-2">
               {NAV_ITEMS.find((item) => item.id === currentTab)?.label || 'Dashboard'}
             </span>
           </div>
@@ -105,17 +117,17 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
 
       {/* Sidebar Container */}
       <aside
-        className={`fixed lg:static top-0 bottom-0 left-0 z-50 w-72 max-w-[85vw] lg:w-64 bg-[#08080c] border-r border-purple-900/30 text-neutral-200 flex flex-col justify-between transition-transform duration-300 lg:translate-x-0 ${
+        className={`fixed lg:static top-0 bottom-0 left-0 z-50 w-72 max-w-[85vw] lg:w-64 bg-[#08080c] border-r border-purple-900/30 text-neutral-200 flex flex-col justify-between transition-transform duration-300 lg:translate-x-0 shrink-0 ${
           mobileOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
-        <div>
+        <div className="overflow-y-auto">
           {/* Sidebar Top Brand Header */}
           <div className="p-5 border-b border-purple-900/30 flex items-center justify-between">
             <div>
-              <img src="/fedex-logo-white.svg" alt="FedEx Logistics Admin" className="h-8 w-auto object-contain mb-1" />
+              <img src="/fedex-logo-white.svg" alt="FedEx Logistics" className="h-8 w-auto object-contain mb-1" />
               <span className="text-[10px] uppercase font-bold text-[#FF6600] tracking-wider block">
-                Dispatch Admin Portal
+                {isSuperAdmin ? 'Super Admin Portal' : 'Admin Portal'}
               </span>
             </div>
 
@@ -157,12 +169,36 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
         {/* Sidebar Footer User Info & Logout */}
         <div className="p-4 border-t border-purple-900/30 space-y-3">
           <div className="bg-neutral-900/80 rounded-xl p-3 border border-white/10 flex items-center gap-3">
-            <div className="w-8 h-8 rounded-full bg-[#4D148C] text-[#FF6600] flex items-center justify-center font-bold text-xs border border-purple-500/40">
-              FX
+            <div className="w-9 h-9 rounded-full bg-[#4D148C] text-[#FF6600] flex items-center justify-center font-bold text-xs border border-purple-500/40 shrink-0">
+              {initials}
             </div>
-            <div className="overflow-hidden">
-              <p className="text-xs font-bold text-neutral-200 truncate">FedEx Dispatch Officer</p>
-              <p className="text-[10px] text-neutral-400 truncate">officer@fedex-logistics.com</p>
+            <div className="overflow-hidden min-w-0">
+              <p className="text-xs font-bold text-neutral-100 truncate">
+                {adminUser?.name || 'Administrator'}
+              </p>
+              <p className="text-[10px] text-neutral-400 truncate">
+                {adminUser?.email && !adminUser.email.endsWith('@panel.local')
+                  ? adminUser.email
+                  : adminUser?.slug
+                  ? `/${adminUser.slug}`
+                  : ''}
+              </p>
+              <span
+                className={`inline-flex items-center gap-1 text-[10px] font-bold mt-1 ${
+                  isSuperAdmin ? 'text-[#FF9955]' : 'text-purple-300'
+                }`}
+              >
+                {isSuperAdmin ? (
+                  <>
+                    <Crown className="w-3 h-3" /> Super Admin
+                  </>
+                ) : (
+                  <>
+                    <UserCog className="w-3 h-3" />{' '}
+                    {adminUser?.accessScope === 'own' ? 'Admin (Own)' : 'Admin Panel'}
+                  </>
+                )}
+              </span>
             </div>
           </div>
 
@@ -171,11 +207,10 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
             className="w-full flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl bg-neutral-900 hover:bg-rose-950/50 text-neutral-400 hover:text-rose-300 border border-white/10 hover:border-rose-900 text-xs font-semibold transition-all cursor-pointer"
           >
             <LogOut className="w-4 h-4 text-rose-400" />
-            <span>Sign Out Admin</span>
+            <span>Sign Out</span>
           </button>
         </div>
       </aside>
     </>
   );
 };
-

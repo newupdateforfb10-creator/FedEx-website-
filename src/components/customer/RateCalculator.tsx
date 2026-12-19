@@ -7,12 +7,13 @@ export const RateCalculator: React.FC = () => {
   const [weightKg, setWeightKg] = useState<number>(5);
   const [serviceTier, setServiceTier] = useState('priority');
   const [includeInsurance, setIncludeInsurance] = useState(true);
+  const [quoteRef, setQuoteRef] = useState<string | null>(null);
 
   // Calculation logic
   const baseRates: Record<string, number> = {
     'US-US': 18,
     'US-EU': 65,
-    'US-[#FF6600]': 75,
+    'US-AFRICA': 75,
     'US-ASIA': 82,
     'EU-US': 70,
     'EU-EU': 22,
@@ -177,12 +178,22 @@ export const RateCalculator: React.FC = () => {
           </div>
 
           <button
-            onClick={() => alert(`Quote Reserved! Reference ID: FDX-QUOTE-${Math.floor(100000 + Math.random() * 900000)}. Please proceed to shipment dispatch or contact FedEx Customer Service at 1-800-GO-FEDEX.`)}
+            type="button"
+            onClick={() => setQuoteRef(`FDX-QUOTE-${Math.floor(100000 + Math.random() * 900000)}`)}
             className="mt-6 w-full py-3 px-4 rounded-xl bg-[#FF6600] hover:bg-[#e05500] text-white font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition-all shadow-lg shadow-[#FF6600]/25 cursor-pointer"
           >
-            <span>Book This Express Shipment</span>
+            <span>Reserve This Quote</span>
             <ArrowRight className="w-4 h-4" />
           </button>
+
+          {quoteRef && (
+            <div className="mt-3 p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-[11px] flex items-start gap-2">
+              <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5 text-emerald-400" />
+              <span>
+                Quote reserved (<strong className="font-mono text-white">{quoteRef}</strong>). Mention this reference when scheduling a courier pickup or contacting support.
+              </span>
+            </div>
+          )}
         </div>
       </div>
     </div>

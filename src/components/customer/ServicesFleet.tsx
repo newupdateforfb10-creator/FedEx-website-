@@ -1,5 +1,40 @@
 import React, { useState } from 'react';
-import { Truck, Plane, Snowflake, ShieldCheck, Clock, Layers, ArrowRight, CheckCircle2, Zap } from 'lucide-react';
+import { Truck, Plane, Snowflake, Clock, Layers } from 'lucide-react';
+import { LOGISTICS_IMAGES } from '../../data/logisticsMedia';
+
+const SERVICE_BANNERS: Record<
+  'express' | 'ground' | 'freight' | 'custom',
+  { image: string; alt: string; title: string; subtitle: string; position: string }
+> = {
+  express: {
+    image: LOGISTICS_IMAGES.heroCargoAirplane,
+    alt: 'Wide-body air cargo freighter loading containers at sunset',
+    title: 'Priority Overnight & International Air Lift',
+    subtitle: 'Dedicated freighter fleet linking 220+ countries with morning delivery commitments.',
+    position: 'object-[center_70%]',
+  },
+  ground: {
+    image: LOGISTICS_IMAGES.expressDeliveryVan,
+    alt: 'Express delivery courier and white delivery van on an urban street',
+    title: 'Direct Commercial & 7-Day Residential Ground',
+    subtitle: 'GPS-tracked vans delivering doorstep and loading dock parcels with photo confirmation.',
+    position: 'object-[35%_center]',
+  },
+  freight: {
+    image: LOGISTICS_IMAGES.shippingContainersPort,
+    alt: 'Aerial maritime port with stacked shipping containers and gantry cranes',
+    title: 'Heavy Palletized Freight & Ocean Containers',
+    subtitle: 'Coordinated LTL highway freight, air cargo pallets, and deep-water port container transfers.',
+    position: 'object-center',
+  },
+  custom: {
+    image: LOGISTICS_IMAGES.coldChainCargo,
+    alt: 'Temperature-controlled pharmaceutical cargo crates and thermal ULDs',
+    title: 'Cold Chain & Custom Critical Handling',
+    subtitle: 'Active thermal insulation from -80°C cryogenic to +25°C ambient with continuous sensor monitoring.',
+    position: 'object-center',
+  },
+};
 
 export const ServicesFleet: React.FC = () => {
   const [activeTab, setActiveTab] = useState<'express' | 'ground' | 'freight' | 'custom'>('express');
@@ -91,10 +126,10 @@ export const ServicesFleet: React.FC = () => {
     <div className="bg-[#0a0a0c] rounded-3xl p-6 sm:p-8 border border-purple-900/30 shadow-2xl space-y-6 relative overflow-hidden">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-white/10">
         <div>
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#FF6600]/10 text-[#FF6600] border border-[#FF6600]/20 text-xs font-bold uppercase tracking-wider mb-2">
+          <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#FF6600] mb-1.5 flex items-center gap-1.5">
             <Layers className="w-3.5 h-3.5 text-[#FF6600]" />
             <span>Service Capabilities</span>
-          </div>
+          </p>
           <h3 className="text-xl sm:text-2xl font-black text-white tracking-tight">
             FedEx Express, Ground & Special Logistics Fleet
           </h3>
@@ -131,6 +166,25 @@ export const ServicesFleet: React.FC = () => {
         })}
       </div>
 
+      {/* Active Service Category Photo Banner */}
+      <div className="relative h-48 sm:h-56 w-full rounded-2xl overflow-hidden border border-white/10">
+        <img
+          src={SERVICE_BANNERS[activeTab].image}
+          alt={SERVICE_BANNERS[activeTab].alt}
+          referrerPolicy="no-referrer"
+          className={`w-full h-full object-cover ${SERVICE_BANNERS[activeTab].position}`}
+        />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#09090d] via-[#09090d]/50 to-transparent pointer-events-none" />
+        <div className="absolute bottom-4 left-5 right-5 max-w-2xl">
+          <h4 className="text-lg sm:text-xl font-black text-white leading-snug">
+            {SERVICE_BANNERS[activeTab].title}
+          </h4>
+          <p className="text-xs text-neutral-200 mt-1 leading-relaxed">
+            {SERVICE_BANNERS[activeTab].subtitle}
+          </p>
+        </div>
+      </div>
+
       {/* Grid of cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         {SERVICES[activeTab].map((svc, idx) => (
@@ -139,11 +193,11 @@ export const ServicesFleet: React.FC = () => {
             className="bg-neutral-900/60 p-5 rounded-2xl border border-white/10 hover:border-purple-500/40 transition-all flex flex-col justify-between group space-y-4"
           >
             <div>
-              <div className="flex items-center justify-between mb-3">
-                <span className="text-[10px] uppercase font-bold px-2 py-0.5 rounded bg-[#FF6600]/15 text-[#FF6600] border border-[#FF6600]/30">
+              <div className="flex flex-wrap items-center justify-between gap-2 mb-3 text-[11px]">
+                <span className="uppercase font-bold tracking-wider text-[#FF6600]">
                   {svc.badge}
                 </span>
-                <span className="text-xs text-purple-300 font-semibold flex items-center gap-1">
+                <span className="text-purple-300 font-semibold flex items-center gap-1 tabular-nums">
                   <Clock className="w-3.5 h-3.5 text-[#FF6600]" />
                   <span>{svc.speed}</span>
                 </span>
