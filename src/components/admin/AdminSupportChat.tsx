@@ -103,7 +103,7 @@ export const AdminSupportChat: React.FC<AdminSupportChatProps> = ({ initialChatI
   );
 
   return (
-    <div className="h-[75vh] min-h-[500px] bg-[#0A0A0C] border border-white/10 rounded-2xl overflow-hidden flex flex-col md:flex-row shadow-2xl font-sans">
+    <div className="h-[calc(100dvh-10.5rem)] sm:h-[75vh] min-h-[420px] bg-[#0A0A0C] border border-white/10 rounded-2xl overflow-hidden flex flex-col md:flex-row shadow-2xl font-sans">
       {/* Left Conversations Sidebar */}
       <div
         className={`w-full md:w-80 border-r border-white/10 flex flex-col bg-[#0D0D10] ${
@@ -196,8 +196,9 @@ export const AdminSupportChat: React.FC<AdminSupportChatProps> = ({ initialChatI
               <div className="flex items-center gap-2 sm:gap-3 min-w-0">
                 <button
                   onClick={() => setSelectedChatId(null)}
-                  className="md:hidden p-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-neutral-300 cursor-pointer"
+                  className="md:hidden w-9 h-9 flex items-center justify-center shrink-0 rounded-lg bg-white/5 hover:bg-white/10 text-neutral-300 cursor-pointer"
                   title="Back to Chat List"
+                  aria-label="Back to Chat List"
                 >
                   <ArrowLeft className="w-4 h-4 text-[#FF6600]" />
                 </button>
@@ -224,7 +225,7 @@ export const AdminSupportChat: React.FC<AdminSupportChatProps> = ({ initialChatI
 
               <button
                 onClick={handleToggleResolved}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-[11px] font-semibold text-neutral-200 cursor-pointer shrink-0"
+                className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 min-h-[38px] rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-[11px] font-semibold text-neutral-200 cursor-pointer shrink-0"
               >
                 {activeSession.status === 'resolved' ? (
                   <>
@@ -234,7 +235,7 @@ export const AdminSupportChat: React.FC<AdminSupportChatProps> = ({ initialChatI
                 ) : (
                   <>
                     <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
-                    <span>Mark Resolved</span>
+                    <span><span className="hidden sm:inline">Mark </span>Resolved</span>
                   </>
                 )}
               </button>
@@ -262,7 +263,7 @@ export const AdminSupportChat: React.FC<AdminSupportChatProps> = ({ initialChatI
                     </div>
 
                     <div
-                      className={`max-w-[80%] p-3.5 rounded-2xl text-xs leading-relaxed ${
+                      className={`max-w-[86%] sm:max-w-[80%] p-3 sm:p-3.5 rounded-2xl text-xs leading-relaxed break-words ${
                         isAdmin
                           ? 'bg-[#4D148C] text-white rounded-tr-none border border-purple-400/30 shadow-md'
                           : 'bg-[#18181b] text-neutral-200 rounded-tl-none border border-white/10 shadow-md'
@@ -277,7 +278,7 @@ export const AdminSupportChat: React.FC<AdminSupportChatProps> = ({ initialChatI
             </div>
 
             {/* Quick Reply Chips */}
-            <div className="px-4 py-2 bg-[#0d0d10] border-t border-white/5 flex gap-2 overflow-x-auto no-scrollbar text-xs">
+            <div className="px-3 sm:px-4 py-2 bg-[#0d0d10] border-t border-white/5 flex gap-2 overflow-x-auto scrollbar-none text-xs">
               <span className="text-[10px] text-neutral-500 self-center font-bold shrink-0">Quick Reply:</span>
               <button
                 onClick={() => handleSendMessage('Your package is on schedule for standard delivery.')}
@@ -317,12 +318,12 @@ export const AdminSupportChat: React.FC<AdminSupportChatProps> = ({ initialChatI
                 value={inputText}
                 onChange={(e) => setInputText(e.target.value)}
                 placeholder="Type response to customer..."
-                className="flex-1 bg-[#18181b] text-white placeholder-neutral-500 rounded-xl px-4 py-2.5 text-xs border border-white/10 focus:border-[#FF6600] focus:outline-none"
+                className="flex-1 min-w-0 bg-[#18181b] text-white placeholder-neutral-500 rounded-xl px-3.5 sm:px-4 py-2.5 text-xs border border-white/10 focus:border-[#FF6600] focus:outline-none"
               />
               <button
                 type="submit"
                 disabled={sending || !inputText.trim()}
-                className="px-4 py-2.5 bg-[#FF6600] hover:bg-[#E05500] disabled:opacity-40 text-white text-xs font-bold rounded-xl transition-all shadow-md flex items-center gap-1.5 cursor-pointer"
+                className="px-3.5 sm:px-4 py-2.5 min-h-[42px] shrink-0 bg-[#FF6600] hover:bg-[#E05500] disabled:opacity-40 text-white text-xs font-bold rounded-xl transition-all shadow-md flex items-center gap-1.5 cursor-pointer"
               >
                 <Send className="w-4 h-4" />
                 <span>Reply</span>

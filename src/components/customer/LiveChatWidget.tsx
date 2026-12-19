@@ -84,41 +84,46 @@ export const LiveChatWidget: React.FC = () => {
   };
 
   return (
-    <div className="fixed bottom-5 right-5 z-40 font-sans">
+    <div
+      className={
+        isOpen
+          ? 'fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] sm:inset-auto sm:bottom-5 sm:right-5 z-40 font-sans'
+          : 'fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] right-4 sm:bottom-5 sm:right-5 z-40 font-sans'
+      }
+    >
       {!isOpen && (
         <button
           onClick={() => setIsOpen(true)}
-          className="group relative flex items-center gap-3 px-4 py-3 bg-[#4D148C] hover:bg-[#3B0F6E] text-white rounded-full shadow-2xl border border-purple-400/30 transition-all hover:scale-105 cursor-pointer"
+          className="group relative flex items-center gap-3 px-3.5 sm:px-4 py-3 min-h-[48px] bg-[#4D148C] hover:bg-[#3B0F6E] text-white rounded-full shadow-2xl border border-purple-400/30 transition-all hover:scale-105 cursor-pointer"
           aria-label="Open Live Support Chat"
         >
           <div className="relative">
             <Headphones className="w-5 h-5 text-[#FF6600]" />
-            <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping" />
-            <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-emerald-400" />
+            <span className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-emerald-400" />
           </div>
           <div className="text-left hidden sm:block">
             <div className="text-xs font-bold leading-none">Live Dispatch Support</div>
-            <div className="text-[10px] text-purple-200 mt-0.5">Online • Chat Now</div>
+            <div className="text-[10px] text-purple-200 mt-0.5">Online · Chat Now</div>
           </div>
         </button>
       )}
 
       {isOpen && (
-        <div className="w-[92vw] sm:w-[380px] h-[520px] max-h-[82vh] bg-[#0A0A0C] border border-white/10 rounded-2xl shadow-2xl flex flex-col overflow-hidden">
-          <div className="bg-[#120822] border-b border-white/10 px-4 py-3 flex items-center justify-between text-white">
-            <div className="flex items-center gap-2.5">
-              <div className="relative w-9 h-9 rounded-full bg-[#4D148C] border border-[#FF6600]/40 flex items-center justify-center text-[#FF6600]">
+        <div className="w-full sm:w-[380px] h-[min(540px,calc(100dvh-5.5rem-env(safe-area-inset-top)-env(safe-area-inset-bottom)))] sm:h-[520px] sm:max-h-[82vh] bg-[#0A0A0C] border border-white/10 rounded-2xl shadow-2xl flex flex-col overflow-hidden">
+          <div className="bg-[#120822] border-b border-white/10 px-4 py-3 flex items-center justify-between text-white shrink-0">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <div className="relative w-9 h-9 rounded-full bg-[#4D148C] border border-[#FF6600]/40 flex items-center justify-center text-[#FF6600] shrink-0">
                 <ShieldCheck className="w-5 h-5" />
                 <span className="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-emerald-400 border border-[#120822]" />
               </div>
-              <div>
+              <div className="min-w-0">
                 <div className="flex items-center gap-1.5">
-                  <span className="text-xs font-bold text-white">FedEx Logistics Support</span>
-                  <span className="text-[9px] px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 font-semibold">
-                    ONLINE
+                  <span className="text-xs font-bold text-white truncate">FedEx Logistics Support</span>
+                  <span className="text-[9px] font-semibold text-emerald-400 shrink-0">
+                    Online
                   </span>
                 </div>
-                <p className="text-[10px] text-purple-300">
+                <p className="text-[10px] text-purple-300 truncate">
                   {customerProfile ? `Signed in as ${customerProfile.fullName}` : 'Priority Dispatch Support'}
                 </p>
               </div>
@@ -126,8 +131,9 @@ export const LiveChatWidget: React.FC = () => {
 
             <button
               onClick={() => setIsOpen(false)}
-              className="p-1 rounded-lg text-neutral-400 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+              className="w-9 h-9 flex items-center justify-center rounded-lg text-neutral-400 hover:text-white hover:bg-white/10 transition-colors cursor-pointer shrink-0"
               title="Minimize chat"
+              aria-label="Minimize chat"
             >
               <ChevronDown className="w-5 h-5" />
             </button>

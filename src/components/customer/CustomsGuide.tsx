@@ -25,7 +25,7 @@ export const CustomsGuide: React.FC = () => {
   ];
 
   return (
-    <div className="bg-[#0a0a0c] rounded-3xl p-6 sm:p-8 border border-purple-900/30 shadow-2xl space-y-6 relative overflow-hidden">
+    <div className="bg-[#0a0a0c] rounded-3xl p-4 sm:p-8 border border-purple-900/30 shadow-2xl space-y-6 relative overflow-hidden">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-white/10">
         <div>
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-500/10 text-purple-400 border border-purple-500/20 text-xs font-bold uppercase tracking-wider mb-2">
@@ -40,8 +40,8 @@ export const CustomsGuide: React.FC = () => {
           </p>
         </div>
 
-        <div className="bg-[#4D148C]/30 border border-purple-500/30 px-4 py-2 rounded-2xl flex items-center gap-2 text-xs font-bold text-purple-200 shrink-0">
-          <ShieldCheck className="w-4 h-4 text-[#FF6600]" />
+        <div className="bg-[#4D148C]/30 border border-purple-500/30 px-4 py-2 rounded-2xl inline-flex items-center gap-2 text-xs font-bold text-purple-200 self-start sm:self-auto shrink-0">
+          <ShieldCheck className="w-4 h-4 text-[#FF6600] shrink-0" />
           <span>Electronic Trade Docs (ETD) Enabled</span>
         </div>
       </div>
@@ -77,8 +77,8 @@ export const CustomsGuide: React.FC = () => {
       </div>
 
       {/* Commercial Invoice Template Download CTA */}
-      <div className="bg-gradient-to-r from-[#4D148C]/30 to-[#FF6600]/15 p-5 rounded-2xl border border-purple-500/30 flex flex-col sm:flex-row items-center justify-between gap-4">
-        <div className="flex items-center gap-3">
+      <div className="bg-gradient-to-r from-[#4D148C]/30 to-[#FF6600]/15 p-5 rounded-2xl border border-purple-500/30 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div className="flex items-start sm:items-center gap-3">
           <div className="w-10 h-10 rounded-xl bg-[#FF6600] text-white flex items-center justify-center shrink-0">
             <FileText className="w-5 h-5" />
           </div>
@@ -126,7 +126,7 @@ export const CustomsGuide: React.FC = () => {
             document.body.removeChild(a);
             URL.revokeObjectURL(url);
           }}
-          className="px-5 py-2.5 rounded-xl bg-white hover:bg-neutral-100 text-[#0a0a0c] font-bold text-xs shrink-0 cursor-pointer shadow-md"
+          className="w-full sm:w-auto px-5 py-3 min-h-[44px] rounded-xl bg-white hover:bg-neutral-100 text-[#0a0a0c] font-bold text-xs shrink-0 cursor-pointer shadow-md"
         >
           Download Invoice Template
         </button>

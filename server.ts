@@ -46,6 +46,7 @@ import {
   getShipmentById,
   getShipmentByTracking,
   getStorageMode,
+  getSupportContact,
   hasSuperAdmin,
   isUpstashConfigured,
   listAdmins,
@@ -66,6 +67,7 @@ import {
   updateDeliveryPreferenceStatus,
   updatePickupStatus,
   updateShipment,
+  updateSupportContact,
 } from './server/store';
 import type { AdminAccessScope, AdminRole, DeliveryPreference, PickupRequest, Shipment, ShipmentStatus } from './src/types';
 
@@ -176,10 +178,15 @@ async function startServer() {
   });
 
   app.get('/api/config', async (_req: Request, res: Response) => {
+    const [storageMode, supportContact] = await Promise.all([
+      getStorageMode(),
+      getSupportContact(),
+    ]);
     res.json({
       adminPath: ADMIN_PATH,
-      storageMode: await getStorageMode(),
+      storageMode,
       cloudinaryEnabled: isCloudinaryConfigured(),
+      supportContact,
     });
   });
 
@@ -864,6 +871,29 @@ async function startServer() {
       envAuthConfigured: isEnvAuthConfigured(),
       sessionSecretConfigured: Boolean(process.env.SESSION_SECRET && process.env.SESSION_SECRET.trim().length >= 16),
     });
+  });
+
+  app.get('/api/admin/settings/contact', requireSuperAdmin, async (_req: AuthedRequest, res: Response) => {
+    try {
+      const supportContact = await getSupportContact();
+      res.json({ supportContact });
+    } catch (err) {
+      res.status(500).json({ error: getSafeErrorMessage(err, 'Failed to load support contact settings.') });
+    }
+  });
+
+  app.patch('/api/admin/settings/contact', requireSuperAdmin, async (req: AuthedRequest, res: Response) => {
+    try {
+      const { phone, email } = req.body || {};
+      if (typeof phone !== 'string' || typeof email !== 'string') {
+        res.status(400).json({ error: 'Support phone number and email address are required.' });
+        return;
+      }
+      const supportContact = await updateSupportContact({ phone, email });
+      res.json({ supportContact });
+    } catch (err) {
+      res.status(400).json({ error: getSafeErrorMessage(err, 'Failed to update support contact settings.') });
+    }
   });
 
   app.post('/api/admin/seed', requireSuperAdmin, async (_req: AuthedRequest, res: Response) => {

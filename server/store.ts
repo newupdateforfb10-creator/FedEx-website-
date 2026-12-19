@@ -12,6 +12,7 @@ import type {
   AdminRole,
   AdminAccount,
   AdminAccessScope,
+  SupportContact,
 } from '../src/types';
 import { hashPassword } from './auth';
 
@@ -53,6 +54,12 @@ const KEYS = {
   pickups: 'fedex:pickups',
   deliveryPrefs: 'fedex:delivery_prefs',
   seeded: 'fedex:meta:seeded',
+  supportContact: 'fedex:meta:support_contact',
+};
+
+export const DEFAULT_SUPPORT_CONTACT: SupportContact = {
+  phone: '1-800-GO-FEDEX',
+  email: 'support@fedex-logistics.com',
 };
 
 // In-memory fallback store used when Upstash Redis env vars are not configured yet
@@ -1047,4 +1054,56 @@ export async function updateDeliveryPreferenceStatus(
   const updated: DeliveryPreference = { ...existing, status };
   await hSet(KEYS.deliveryPrefs, id, updated);
   return updated;
+}
+
+// ==========================================
+// SITE SETTINGS: CUSTOMER SUPPORT CONTACT
+// ==========================================
+const PHONE_REGEX = /^[+()0-9A-Za-z\s.\-]{3,40}$/;
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+export async function getSupportContact(): Promise<SupportContact> {
+  try {
+    const saved = await getJson<SupportContact>(KEYS.supportContact);
+    if (!saved || typeof saved !== 'object') {
+      return { ...DEFAULT_SUPPORT_CONTACT };
+    }
+    const phone = typeof saved.phone === 'string' && saved.phone.trim()
+      ? saved.phone.trim()
+      : DEFAULT_SUPPORT_CONTACT.phone;
+    const email = typeof saved.email === 'string' && saved.email.trim()
+      ? saved.email.trim()
+      : DEFAULT_SUPPORT_CONTACT.email;
+    return {
+      phone,
+      email,
+      updatedAt: typeof saved.updatedAt === 'string' ? saved.updatedAt : undefined,
+    };
+  } catch {
+    return { ...DEFAULT_SUPPORT_CONTACT };
+  }
+}
+
+export async function updateSupportContact(input: {
+  phone: string;
+  email: string;
+}): Promise<SupportContact> {
+  const phone = input.phone.trim();
+  const email = input.email.trim();
+
+  if (!phone || phone.length > 40 || !PHONE_REGEX.test(phone)) {
+    throw new Error('Please enter a valid support phone number (3–40 characters).');
+  }
+  if (!email || email.length > 120 || !EMAIL_REGEX.test(email)) {
+    throw new Error('Please enter a valid support email address.');
+  }
+
+  const record: SupportContact = {
+    phone,
+    email,
+    updatedAt: new Date().toISOString(),
+  };
+
+  await setJson(KEYS.supportContact, record);
+  return record;
 }

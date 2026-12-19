@@ -70,7 +70,7 @@ export const DeliveryManager: React.FC = () => {
   };
 
   return (
-    <div className="bg-[#0a0a0c] rounded-3xl p-6 sm:p-8 border border-purple-900/30 shadow-2xl space-y-6 relative overflow-hidden">
+    <div className="bg-[#0a0a0c] rounded-3xl p-4 sm:p-8 border border-purple-900/30 shadow-2xl space-y-6 relative overflow-hidden">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-white/10">
         <div>
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-500/10 text-purple-300 border border-purple-500/20 text-xs font-bold uppercase tracking-wider mb-2">
@@ -85,8 +85,8 @@ export const DeliveryManager: React.FC = () => {
           </p>
         </div>
 
-        <div className="bg-[#FF6600]/10 border border-[#FF6600]/20 px-4 py-2 rounded-2xl flex items-center gap-2 text-xs font-bold text-[#FF6600] shrink-0">
-          <ShieldCheck className="w-4 h-4" />
+        <div className="bg-[#FF6600]/10 border border-[#FF6600]/20 px-4 py-2 rounded-2xl inline-flex items-center gap-2 text-xs font-bold text-[#FF6600] self-start sm:self-auto shrink-0">
+          <ShieldCheck className="w-4 h-4 shrink-0" />
           <span>Sent Directly to Dispatch</span>
         </div>
       </div>
@@ -227,7 +227,7 @@ export const DeliveryManager: React.FC = () => {
           <button
             type="submit"
             disabled={submitting}
-            className="px-8 py-3 rounded-xl bg-[#4D148C] hover:bg-[#6d1bbd] disabled:opacity-50 text-white font-bold text-xs uppercase tracking-wider flex items-center gap-2 transition-all shadow-lg shadow-purple-900/30 cursor-pointer"
+            className="w-full sm:w-auto justify-center px-8 py-3 min-h-[44px] rounded-xl bg-[#4D148C] hover:bg-[#6d1bbd] disabled:opacity-50 text-white font-bold text-xs uppercase tracking-wider flex items-center gap-2 transition-all shadow-lg shadow-purple-900/30 cursor-pointer"
           >
             {submitting ? (
               <>

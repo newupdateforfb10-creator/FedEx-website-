@@ -8,6 +8,7 @@ import {
   IntegrationStatus,
   PickupRequest,
   ResolvedAdminPanel,
+  SupportContact,
 } from '../types';
 
 export async function fetchAppConfig(): Promise<AppConfig> {
@@ -22,6 +23,17 @@ export async function resolveAdminPanel(slugOrPath: string): Promise<ResolvedAdm
 
 export async function fetchIntegrationStatus(): Promise<IntegrationStatus> {
   return apiRequest<IntegrationStatus>('/api/admin/settings/status');
+}
+
+export async function updateSupportContact(payload: {
+  phone: string;
+  email: string;
+}): Promise<SupportContact> {
+  const data = await apiRequest<{ supportContact: SupportContact }>('/api/admin/settings/contact', {
+    method: 'PATCH',
+    body: JSON.stringify(payload),
+  });
+  return data.supportContact;
 }
 
 // ==========================================

@@ -35,14 +35,14 @@ export const RateCalculator: React.FC = () => {
   const estimatedDays = serviceTier === 'first' ? 'Next Day 8:00 AM' : serviceTier === 'priority' ? '1 - 2 Business Days' : serviceTier === 'ground' ? '3 - 5 Business Days' : '2 - 3 Business Days';
 
   return (
-    <div className="bg-[#0a0a0c] rounded-3xl p-6 sm:p-8 border border-purple-900/30 shadow-2xl space-y-6 relative overflow-hidden">
+    <div className="bg-[#0a0a0c] rounded-3xl p-4 sm:p-8 border border-purple-900/30 shadow-2xl space-y-6 relative overflow-hidden">
       {/* Background glow */}
       <div className="absolute top-0 right-0 -mt-10 -mr-10 w-64 h-64 bg-purple-600/10 rounded-full blur-3xl pointer-events-none" />
       <div className="absolute bottom-0 left-0 -mb-10 -ml-10 w-64 h-64 bg-[#FF6600]/10 rounded-full blur-3xl pointer-events-none" />
 
       {/* Title Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-white/10 relative z-10">
-        <div>
+        <div className="min-w-0">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#FF6600]/10 text-[#FF6600] border border-[#FF6600]/20 text-xs font-bold uppercase tracking-wider mb-2">
             <Calculator className="w-3.5 h-3.5 text-[#FF6600]" />
             <span>Interactive Freight Tool</span>
@@ -55,8 +55,8 @@ export const RateCalculator: React.FC = () => {
           </p>
         </div>
 
-        <div className="bg-[#4D148C]/20 border border-purple-500/30 px-4 py-2 rounded-2xl flex items-center gap-2 text-xs font-bold text-purple-300 shrink-0">
-          <Sparkles className="w-4 h-4 text-[#FF6600]" />
+        <div className="bg-[#4D148C]/20 border border-purple-500/30 px-4 py-2 rounded-2xl inline-flex items-center gap-2 text-xs font-bold text-purple-300 self-start sm:self-auto shrink-0">
+          <Sparkles className="w-4 h-4 text-[#FF6600] shrink-0" />
           <span>Money-Back Guarantee Included</span>
         </div>
       </div>

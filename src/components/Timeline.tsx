@@ -1,5 +1,5 @@
-import React from 'react';
-import { Check, Clock, MapPin, AlertTriangle, ArrowDown } from 'lucide-react';
+import React, { useState } from 'react';
+import { Check, Clock, MapPin, AlertTriangle, X } from 'lucide-react';
 import { ShipmentStatus, TrackingEvent } from '../types';
 import { StatusBadge } from './StatusBadge';
 
@@ -19,6 +19,7 @@ const MILESTONE_PIPELINE: { key: string; label: string; matches: ShipmentStatus[
 ];
 
 export const Timeline: React.FC<TimelineProps> = ({ currentStatus, currentLocation, history = [] }) => {
+  const [previewImage, setPreviewImage] = useState<string | null>(null);
   // Determine active milestone index
   const getMilestoneIndex = (status: ShipmentStatus) => {
     switch (status) {
@@ -55,12 +56,12 @@ export const Timeline: React.FC<TimelineProps> = ({ currentStatus, currentLocati
   return (
     <div className="space-y-8">
       {/* 1. Visual Progress Pipeline */}
-      <div className="bg-[#0a0a0a] text-white rounded-2xl p-5 sm:p-6 border border-white/10 shadow-xl">
-        <div className="flex items-center justify-between mb-6 pb-4 border-b border-white/10">
-          <div>
+      <div className="bg-[#0a0a0a] text-white rounded-2xl p-4 sm:p-6 border border-white/10 shadow-xl">
+        <div className="flex flex-wrap items-start sm:items-center justify-between gap-3 mb-6 pb-4 border-b border-white/10">
+          <div className="min-w-0">
             <h3 className="text-xs font-bold uppercase tracking-wider text-neutral-400">Shipment Progress</h3>
-            <p className="text-base sm:text-lg font-medium text-white mt-0.5">
-              Current Location: <span className="text-blue-400 font-bold">{currentLocation || 'In Transit'}</span>
+            <p className="text-sm sm:text-lg font-medium text-white mt-0.5 break-words">
+              Current Location: <span className="text-purple-300 font-bold">{currentLocation || 'In Transit'}</span>
             </p>
           </div>
           <StatusBadge status={currentStatus} size="lg" />
@@ -139,12 +140,12 @@ export const Timeline: React.FC<TimelineProps> = ({ currentStatus, currentLocati
       </div>
 
       {/* 2. Chronological Detailed Tracking History Log */}
-      <div className="bg-[#0a0a0a] rounded-2xl p-5 sm:p-6 border border-white/10 shadow-lg">
-        <h3 className="text-base font-bold text-white mb-6 flex items-center gap-2">
-          <Clock className="w-5 h-5 text-blue-400" />
+      <div className="bg-[#0a0a0a] rounded-2xl p-4 sm:p-6 border border-white/10 shadow-lg">
+        <h3 className="text-sm sm:text-base font-bold text-white mb-6 flex flex-wrap items-center gap-2">
+          <Clock className="w-5 h-5 text-[#FF6600] shrink-0" />
           <span>Tracking History & Checkpoints</span>
-          <span className="ml-auto text-xs font-medium text-neutral-400">
-            {history.length} Event{history.length === 1 ? '' : 's'} Recorded
+          <span className="ml-auto text-xs font-medium text-neutral-400 tabular-nums">
+            {history.length} Event{history.length === 1 ? '' : 's'}
           </span>
         </h3>
 
@@ -153,7 +154,7 @@ export const Timeline: React.FC<TimelineProps> = ({ currentStatus, currentLocati
             No detailed history entries recorded for this shipment yet.
           </div>
         ) : (
-          <div className="relative pl-4 sm:pl-6 space-y-6 before:absolute before:left-[19px] sm:before:left-[27px] before:top-2 before:bottom-2 before:w-0.5 before:bg-white/10">
+          <div className="relative pl-6 sm:pl-8 space-y-5 sm:space-y-6 before:absolute before:left-[7px] sm:before:left-[9px] before:top-2 before:bottom-2 before:w-0.5 before:bg-white/10">
             {sortedHistory.map((evt, index) => {
               const isLatest = index === 0;
 
@@ -161,17 +162,17 @@ export const Timeline: React.FC<TimelineProps> = ({ currentStatus, currentLocati
                 <div key={evt.id || index} className="relative flex flex-col sm:flex-row gap-2 sm:gap-6 items-start">
                   {/* Timeline Dot */}
                   <div
-                    className={`absolute -left-[20px] sm:-left-[28px] top-1.5 w-4 h-4 rounded-full border-2 ${
+                    className={`absolute -left-[24px] sm:-left-[30px] top-1.5 w-4 h-4 rounded-full border-2 ${
                       isLatest
-                        ? 'bg-blue-600 border-white ring-4 ring-blue-600/30'
+                        ? 'bg-[#FF6600] border-white ring-4 ring-[#FF6600]/25'
                         : 'bg-neutral-800 border-neutral-700'
                     }`}
                   />
 
                   {/* Date/Time Column */}
                   <div className="sm:w-36 shrink-0 pt-0.5">
-                    <p className="text-xs font-bold text-white">{evt.date}</p>
-                    <p className="text-xs text-neutral-400 font-mono">{evt.time}</p>
+                    <p className="text-xs font-bold text-white tabular-nums">{evt.date}</p>
+                    <p className="text-xs text-neutral-400 font-mono tabular-nums">{evt.time}</p>
                   </div>
 
                   {/* Event Details Card */}
@@ -194,12 +195,19 @@ export const Timeline: React.FC<TimelineProps> = ({ currentStatus, currentLocati
 
                     {evt.image && (
                       <div className="mt-3">
-                        <img
-                          src={evt.image}
-                          alt="Checkpoint upload"
-                          className="w-32 h-24 object-cover rounded-lg border border-white/10 shadow-sm hover:opacity-95 transition-opacity cursor-pointer"
-                          onClick={() => window.open(evt.image, '_blank')}
-                        />
+                        <button
+                          type="button"
+                          onClick={() => setPreviewImage(evt.image || null)}
+                          className="block rounded-lg overflow-hidden border border-white/10 hover:border-[#FF6600]/60 transition-colors cursor-pointer"
+                          aria-label="View checkpoint photo"
+                        >
+                          <img
+                            src={evt.image}
+                            alt="Checkpoint upload"
+                            referrerPolicy="no-referrer"
+                            className="w-32 h-24 object-cover"
+                          />
+                        </button>
                       </div>
                     )}
                   </div>
@@ -209,6 +217,34 @@ export const Timeline: React.FC<TimelineProps> = ({ currentStatus, currentLocati
           </div>
         )}
       </div>
+
+      {/* Inline Checkpoint Photo Lightbox (iPhone & iframe safe) */}
+      {previewImage && (
+        <div
+          className="fixed inset-0 z-50 bg-black/90 backdrop-blur-sm flex items-center justify-center p-4"
+          onClick={() => setPreviewImage(null)}
+        >
+          <div
+            className="relative max-w-3xl w-full max-h-[90dvh] flex flex-col items-center"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              type="button"
+              onClick={() => setPreviewImage(null)}
+              className="self-end mb-2 w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center cursor-pointer"
+              aria-label="Close photo preview"
+            >
+              <X className="w-5 h-5" />
+            </button>
+            <img
+              src={previewImage}
+              alt="Checkpoint full view"
+              referrerPolicy="no-referrer"
+              className="max-h-[80dvh] w-auto max-w-full rounded-2xl border border-white/15 object-contain"
+            />
+          </div>
+        </div>
+      )}
     </div>
   );
 };

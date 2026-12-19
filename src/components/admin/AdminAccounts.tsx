@@ -314,10 +314,10 @@ export const AdminAccounts: React.FC = () => {
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full sm:w-auto">
           <button
             onClick={loadAdmins}
-            className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-300 text-sm font-medium transition-colors cursor-pointer"
+            className="inline-flex items-center justify-center gap-2 px-3.5 py-2.5 min-h-[42px] rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-300 text-sm font-medium transition-colors cursor-pointer"
           >
             <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
             Refresh
@@ -327,7 +327,7 @@ export const AdminAccounts: React.FC = () => {
               resetCreateForm();
               setShowCreateModal(true);
             }}
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#FF6600] hover:bg-[#e55c00] text-white text-sm font-semibold transition-colors shadow-lg shadow-[#FF6600]/20 cursor-pointer"
+            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[42px] rounded-xl bg-[#FF6600] hover:bg-[#e55c00] text-white text-sm font-semibold transition-colors shadow-lg shadow-[#FF6600]/20 cursor-pointer"
           >
             <Plus className="w-4 h-4" />
             Generate Admin Panel
@@ -358,27 +358,27 @@ export const AdminAccounts: React.FC = () => {
       )}
 
       {/* Summary Stats */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="bg-zinc-900/80 border border-zinc-800 rounded-2xl p-5">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wider text-zinc-400">Generated Panels</span>
-            <Link2 className="w-4 h-4 text-[#FF6600]" />
+      <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4">
+        <div className="bg-zinc-900/80 border border-zinc-800 rounded-2xl p-4 sm:p-5">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-zinc-400">Generated Panels</span>
+            <Link2 className="w-4 h-4 text-[#FF6600] shrink-0" />
           </div>
-          <p className="text-3xl font-bold text-white mt-2">{panelCount}</p>
+          <p className="text-2xl sm:text-3xl font-bold text-white mt-2 tabular-nums">{panelCount}</p>
         </div>
-        <div className="bg-zinc-900/80 border border-zinc-800 rounded-2xl p-5">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wider text-zinc-400">Super Admins</span>
-            <Crown className="w-4 h-4 text-[#9e77ed]" />
+        <div className="bg-zinc-900/80 border border-zinc-800 rounded-2xl p-4 sm:p-5">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-zinc-400">Super Admins</span>
+            <Crown className="w-4 h-4 text-[#9e77ed] shrink-0" />
           </div>
-          <p className="text-3xl font-bold text-white mt-2">{superCount}</p>
+          <p className="text-2xl sm:text-3xl font-bold text-white mt-2 tabular-nums">{superCount}</p>
         </div>
-        <div className="bg-zinc-900/80 border border-zinc-800 rounded-2xl p-5">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wider text-zinc-400">Active Access</span>
-            <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+        <div className="col-span-2 sm:col-span-1 bg-zinc-900/80 border border-zinc-800 rounded-2xl p-4 sm:p-5">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-zinc-400">Active Access</span>
+            <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
           </div>
-          <p className="text-3xl font-bold text-white mt-2">{activeCount}</p>
+          <p className="text-2xl sm:text-3xl font-bold text-white mt-2 tabular-nums">{activeCount}</p>
         </div>
       </div>
 
@@ -402,9 +402,182 @@ export const AdminAccounts: React.FC = () => {
         />
       </div>
 
-      {/* Table */}
+      {/* Mobile Card List & Desktop Table */}
       <div className="bg-zinc-900/80 border border-zinc-800 rounded-2xl overflow-hidden">
-        <div className="overflow-x-auto">
+        {/* Mobile Cards */}
+        <div className="md:hidden divide-y divide-zinc-800/80">
+          {loading && (
+            <div className="py-10 px-4 text-center text-sm text-zinc-500">
+              Loading admin panels...
+            </div>
+          )}
+          {!loading && filtered.length === 0 && (
+            <div className="py-10 px-4 text-center text-sm text-zinc-500">
+              No matching panels found. Tap &ldquo;Generate Admin Panel&rdquo; to create one.
+            </div>
+          )}
+          {!loading &&
+            filtered.map((acc) => {
+              const isSelf = acc.id === adminUser?.id;
+              const panelUrl = getFullPanelUrl(acc.slug);
+              return (
+                <div key={acc.id} className="p-4 space-y-3">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="flex items-center gap-3 min-w-0">
+                      <div
+                        className={`w-9 h-9 rounded-lg flex items-center justify-center font-bold text-sm shrink-0 ${
+                          acc.role === 'super_admin'
+                            ? 'bg-[#FF6600]/20 text-[#FF6600] border border-[#FF6600]/30'
+                            : 'bg-[#4D148C]/40 text-purple-200 border border-purple-500/30'
+                        }`}
+                      >
+                        {acc.role === 'super_admin' ? (
+                          <Crown className="w-4 h-4" />
+                        ) : (
+                          <UserCog className="w-4 h-4" />
+                        )}
+                      </div>
+                      <div className="min-w-0">
+                        <div className="font-semibold text-white text-sm flex items-center gap-1.5 flex-wrap">
+                          <span className="truncate">{acc.name}</span>
+                          {isSelf && (
+                            <span className="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-300 border border-zinc-700">
+                              You
+                            </span>
+                          )}
+                        </div>
+                        <div className="text-xs text-zinc-400 break-all">
+                          {acc.role === 'super_admin'
+                            ? acc.email
+                            : acc.email.endsWith('@panel.local')
+                            ? 'Passcode Panel'
+                            : acc.email}
+                        </div>
+                      </div>
+                    </div>
+
+                    <span
+                      className={`shrink-0 inline-flex items-center gap-1.5 text-[11px] font-semibold px-2 py-0.5 rounded-md border ${
+                        acc.status === 'Active'
+                          ? 'bg-emerald-500/10 text-emerald-300 border-emerald-500/30'
+                          : 'bg-rose-500/10 text-rose-300 border-rose-500/30'
+                      }`}
+                    >
+                      <span
+                        className={`w-1.5 h-1.5 rounded-full ${
+                          acc.status === 'Active' ? 'bg-emerald-400' : 'bg-rose-400'
+                        }`}
+                      />
+                      {acc.status}
+                    </span>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2 text-xs">
+                    {acc.role === 'super_admin' ? (
+                      <span className="inline-flex items-center gap-1 font-semibold px-2.5 py-1 rounded-md border bg-[#FF6600]/15 text-[#FF9955] border-[#FF6600]/30">
+                        <Crown className="w-3 h-3" /> Super Admin
+                      </span>
+                    ) : (
+                      <span
+                        className={`inline-flex items-center gap-1 font-semibold px-2.5 py-1 rounded-md border ${
+                          acc.accessScope === 'own'
+                            ? 'bg-purple-500/15 text-purple-200 border-purple-500/30'
+                            : 'bg-sky-500/15 text-sky-200 border-sky-500/30'
+                        }`}
+                      >
+                        <Layers className="w-3 h-3" />
+                        {acc.accessScope === 'own' ? 'Own Shipments' : 'All Shipments'}
+                      </span>
+                    )}
+                    <span className="text-[11px] text-zinc-500">
+                      {acc.lastLoginAt
+                        ? `Last: ${new Date(acc.lastLoginAt).toLocaleDateString()}`
+                        : 'Never signed in'}
+                    </span>
+                  </div>
+
+                  {acc.slug ? (
+                    <div className="flex items-center gap-1.5 bg-[#050505] border border-zinc-800 rounded-xl p-2">
+                      <span className="flex-1 min-w-0 font-mono text-xs text-[#FF9955] truncate px-1">
+                        /{acc.slug}
+                      </span>
+                      <button
+                        onClick={() => copyText(panelUrl, `m-url-${acc.id}`, `Copied link for ${acc.name}`)}
+                        className="px-2.5 min-h-[36px] rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs font-medium inline-flex items-center gap-1 cursor-pointer shrink-0"
+                      >
+                        {copiedKey === `m-url-${acc.id}` ? (
+                          <Check className="w-3.5 h-3.5 text-emerald-400" />
+                        ) : (
+                          <Copy className="w-3.5 h-3.5" />
+                        )}
+                        Copy
+                      </button>
+                      <a
+                        href={panelUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="w-9 h-9 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-200 inline-flex items-center justify-center shrink-0"
+                        aria-label="Open panel link"
+                      >
+                        <ExternalLink className="w-3.5 h-3.5" />
+                      </a>
+                    </div>
+                  ) : (
+                    <div className="text-xs text-zinc-500 bg-[#050505] border border-zinc-800/80 rounded-xl px-3 py-2">
+                      Main Super Admin URL
+                    </div>
+                  )}
+
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      onClick={() => openEditModal(acc)}
+                      className="flex-1 min-h-[40px] px-2.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs font-medium inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                    >
+                      <Pencil className="w-3.5 h-3.5" /> Edit
+                    </button>
+                    <button
+                      onClick={() => {
+                        setResetTarget(acc);
+                        setResetSecret('');
+                      }}
+                      className="flex-1 min-h-[40px] px-2.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs font-medium inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                    >
+                      <KeyRound className="w-3.5 h-3.5" /> Key
+                    </button>
+                    {!isSelf && (
+                      <>
+                        <button
+                          onClick={() => handleToggleStatus(acc)}
+                          aria-label={acc.status === 'Active' ? 'Suspend Access' : 'Restore Access'}
+                          className={`w-10 h-10 rounded-lg inline-flex items-center justify-center cursor-pointer shrink-0 ${
+                            acc.status === 'Active'
+                              ? 'bg-amber-500/15 hover:bg-amber-500/25 text-amber-300'
+                              : 'bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300'
+                          }`}
+                        >
+                          {acc.status === 'Active' ? (
+                            <Ban className="w-4 h-4" />
+                          ) : (
+                            <CheckCircle2 className="w-4 h-4" />
+                          )}
+                        </button>
+                        <button
+                          onClick={() => setDeleteTarget(acc)}
+                          aria-label="Delete Panel"
+                          className="w-10 h-10 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 inline-flex items-center justify-center cursor-pointer shrink-0"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+        </div>
+
+        {/* Desktop Table */}
+        <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
               <tr className="border-b border-zinc-800 bg-zinc-950/60 text-xs font-semibold uppercase tracking-wider text-zinc-400">
@@ -603,15 +776,16 @@ export const AdminAccounts: React.FC = () => {
 
       {/* Create Panel / Account Modal */}
       {showCreateModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4">
-          <div className="w-full max-w-md bg-zinc-900 border border-zinc-800 rounded-2xl p-6 shadow-2xl max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between mb-5">
-              <h2 className="text-lg font-bold text-white">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-3 sm:p-4">
+          <div className="w-full max-w-md bg-zinc-900 border border-zinc-800 rounded-2xl p-5 sm:p-6 shadow-2xl max-h-[92dvh] overflow-y-auto">
+            <div className="flex items-center justify-between gap-2 mb-5">
+              <h2 className="text-base sm:text-lg font-bold text-white">
                 {newRole === 'admin' ? 'Generate New Admin Panel' : 'Create Super Admin Account'}
               </h2>
               <button
                 onClick={() => setShowCreateModal(false)}
-                className="p-1.5 rounded-lg text-zinc-400 hover:bg-zinc-800 hover:text-white cursor-pointer"
+                aria-label="Close modal"
+                className="w-9 h-9 flex items-center justify-center shrink-0 rounded-lg text-zinc-400 hover:bg-zinc-800 hover:text-white cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -774,18 +948,19 @@ export const AdminAccounts: React.FC = () => {
 
       {/* One-Time Share Credentials Modal */}
       {revealed && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4">
-          <div className="w-full max-w-lg bg-zinc-900 border border-[#FF6600]/40 rounded-2xl p-6 shadow-2xl space-y-5">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-3 sm:p-4">
+          <div className="w-full max-w-lg max-h-[92dvh] overflow-y-auto bg-zinc-900 border border-[#FF6600]/40 rounded-2xl p-5 sm:p-6 shadow-2xl space-y-5">
             <div className="flex items-start justify-between gap-3">
-              <div>
+              <div className="min-w-0">
                 <span className="text-[10px] font-bold uppercase tracking-wider text-[#FF6600]">
                   {revealed.isNew ? 'Panel Created' : 'Passcode Updated'}
                 </span>
-                <h2 className="text-xl font-bold text-white mt-0.5">{revealed.panelName}</h2>
+                <h2 className="text-lg sm:text-xl font-bold text-white mt-0.5 break-words">{revealed.panelName}</h2>
               </div>
               <button
                 onClick={() => setRevealed(null)}
-                className="p-1.5 rounded-lg text-zinc-400 hover:bg-zinc-800 hover:text-white cursor-pointer"
+                aria-label="Close modal"
+                className="w-9 h-9 flex items-center justify-center shrink-0 rounded-lg text-zinc-400 hover:bg-zinc-800 hover:text-white cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -801,12 +976,12 @@ export const AdminAccounts: React.FC = () => {
                   Admin Panel Link
                 </label>
                 <div className="flex items-center gap-2">
-                  <div className="flex-1 px-3.5 py-2.5 bg-zinc-950 border border-zinc-800 rounded-xl text-sm font-mono text-[#FF9955] truncate">
+                  <div className="flex-1 min-w-0 px-3 sm:px-3.5 py-2.5 bg-zinc-950 border border-zinc-800 rounded-xl text-xs sm:text-sm font-mono text-[#FF9955] break-all">
                     {revealed.linkUrl}
                   </div>
                   <button
                     onClick={() => copyText(revealed.linkUrl, 'rev-link')}
-                    className="px-3.5 py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs font-semibold text-white inline-flex items-center gap-1.5 cursor-pointer shrink-0"
+                    className="px-3.5 py-2.5 min-h-[42px] rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs font-semibold text-white inline-flex items-center gap-1.5 cursor-pointer shrink-0"
                   >
                     {copiedKey === 'rev-link' ? (
                       <>
@@ -880,13 +1055,14 @@ export const AdminAccounts: React.FC = () => {
 
       {/* Edit Panel Modal */}
       {editTarget && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4">
-          <div className="w-full max-w-md bg-zinc-900 border border-zinc-800 rounded-2xl p-6 shadow-2xl">
-            <div className="flex items-center justify-between mb-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-3 sm:p-4">
+          <div className="w-full max-w-md max-h-[92dvh] overflow-y-auto bg-zinc-900 border border-zinc-800 rounded-2xl p-5 sm:p-6 shadow-2xl">
+            <div className="flex items-center justify-between gap-2 mb-4">
               <h2 className="text-lg font-bold text-white">Edit Panel Settings</h2>
               <button
                 onClick={() => setEditTarget(null)}
-                className="p-1.5 rounded-lg text-zinc-400 hover:bg-zinc-800 hover:text-white cursor-pointer"
+                aria-label="Close modal"
+                className="w-9 h-9 flex items-center justify-center shrink-0 rounded-lg text-zinc-400 hover:bg-zinc-800 hover:text-white cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -961,15 +1137,16 @@ export const AdminAccounts: React.FC = () => {
 
       {/* Reset Passcode / Password Modal */}
       {resetTarget && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4">
-          <div className="w-full max-w-md bg-zinc-900 border border-zinc-800 rounded-2xl p-6 shadow-2xl space-y-4">
-            <div className="flex items-center justify-between">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-3 sm:p-4">
+          <div className="w-full max-w-md max-h-[92dvh] overflow-y-auto bg-zinc-900 border border-zinc-800 rounded-2xl p-5 sm:p-6 shadow-2xl space-y-4">
+            <div className="flex items-center justify-between gap-2">
               <h2 className="text-lg font-bold text-white">
                 {resetTarget.role === 'super_admin' ? 'Reset Password' : 'Update Panel Passcode'}
               </h2>
               <button
                 onClick={() => setResetTarget(null)}
-                className="p-1.5 rounded-lg text-zinc-400 hover:bg-zinc-800 hover:text-white cursor-pointer"
+                aria-label="Close modal"
+                className="w-9 h-9 flex items-center justify-center shrink-0 rounded-lg text-zinc-400 hover:bg-zinc-800 hover:text-white cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -1036,24 +1213,24 @@ export const AdminAccounts: React.FC = () => {
 
       {/* Delete Confirmation Modal */}
       {deleteTarget && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4">
-          <div className="w-full max-w-md bg-zinc-900 border border-zinc-800 rounded-2xl p-6 shadow-2xl">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-3 sm:p-4">
+          <div className="w-full max-w-md max-h-[92dvh] overflow-y-auto bg-zinc-900 border border-zinc-800 rounded-2xl p-5 sm:p-6 shadow-2xl">
             <h2 className="text-lg font-bold text-white mb-2">Delete Admin Panel?</h2>
-            <p className="text-sm text-zinc-400 mb-6">
+            <p className="text-sm text-zinc-400 mb-6 break-words">
               This will permanently deactivate <span className="text-white font-semibold">{deleteTarget.name}</span>
               {deleteTarget.slug ? ` (/${deleteTarget.slug})` : ''} and revoke its passcode.
             </p>
-            <div className="flex justify-end gap-2">
+            <div className="flex flex-col-reverse sm:flex-row justify-end gap-2">
               <button
                 onClick={() => setDeleteTarget(null)}
-                className="px-4 py-2.5 rounded-xl bg-zinc-800 text-zinc-300 text-sm font-medium hover:bg-zinc-700 cursor-pointer"
+                className="w-full sm:w-auto min-h-[42px] px-4 py-2.5 rounded-xl bg-zinc-800 text-zinc-300 text-sm font-medium hover:bg-zinc-700 cursor-pointer"
               >
                 Cancel
               </button>
               <button
                 onClick={handleDelete}
                 disabled={submitting}
-                className="px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 disabled:opacity-50 text-white text-sm font-semibold cursor-pointer"
+                className="w-full sm:w-auto min-h-[42px] px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 disabled:opacity-50 text-white text-sm font-semibold cursor-pointer"
               >
                 {submitting ? 'Deleting...' : 'Delete Panel'}
               </button>

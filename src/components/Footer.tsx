@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Package, Shield, Globe, PhoneCall, Mail, Truck, Award, ShieldCheck, MapPin } from 'lucide-react';
+import { useAuth } from '../context/AuthContext';
 
 interface FooterProps {
   onGoToAdmin: () => void;
@@ -7,7 +8,15 @@ interface FooterProps {
 }
 
 export const Footer: React.FC<FooterProps> = ({ onGoToAdmin, onGoHome }) => {
+  const { appConfig } = useAuth();
   const [adminClickCount, setAdminClickCount] = useState<number>(0);
+
+  const supportPhone = appConfig.supportContact?.phone?.trim() || '1-800-GO-FEDEX';
+  const supportEmail = appConfig.supportContact?.email?.trim() || 'support@fedex-logistics.com';
+  const safeTelHref = `tel:${supportPhone.replace(/[^a-zA-Z0-9+]/g, '')}`;
+  const safeMailHref = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(supportEmail)
+    ? `mailto:${supportEmail}`
+    : undefined;
 
   const handleAdminClick = () => {
     const nextCount = adminClickCount + 1;
@@ -26,10 +35,10 @@ export const Footer: React.FC<FooterProps> = ({ onGoToAdmin, onGoHome }) => {
       {/* Decorative top gradient bar */}
       <div className="h-1 w-full bg-gradient-to-r from-[#4D148C] via-[#FF6600] to-[#4D148C]" />
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
-        <div className="grid grid-cols-1 md:grid-cols-5 gap-8 mb-12">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 sm:pt-14 pb-[calc(5.5rem+env(safe-area-inset-bottom))] sm:pb-14">
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-8 mb-10 sm:mb-12">
           {/* Col 1: FedEx Logistics Brand */}
-          <div className="md:col-span-2 space-y-4">
+          <div className="sm:col-span-2 md:col-span-2 space-y-4">
             <button onClick={onGoHome} className="text-left focus:outline-none">
               <img
                 src="/fedex-logo-white.svg"
@@ -76,13 +85,28 @@ export const Footer: React.FC<FooterProps> = ({ onGoToAdmin, onGoHome }) => {
               Customer Operations
             </h4>
             <ul className="space-y-3 text-xs text-neutral-400">
-              <li className="flex items-center gap-2">
+              <li className="flex items-center gap-2 min-w-0">
                 <PhoneCall className="w-4 h-4 text-[#FF6600] shrink-0" />
-                <span className="font-semibold text-white">1-800-GO-FEDEX</span>
+                <a
+                  href={safeTelHref}
+                  className="font-semibold text-white hover:text-[#FF6600] transition-colors break-words"
+                >
+                  {supportPhone}
+                </a>
               </li>
-              <li className="flex items-center gap-2">
+              <li className="flex items-center gap-2 min-w-0">
                 <Mail className="w-4 h-4 text-purple-400 shrink-0" />
-                <span>support@fedex-logistics.com</span>
+                {safeMailHref ? (
+                  <a
+                    href={safeMailHref}
+                    className="truncate hover:text-white transition-colors"
+                    title={supportEmail}
+                  >
+                    {supportEmail}
+                  </a>
+                ) : (
+                  <span className="truncate">{supportEmail}</span>
+                )}
               </li>
               <li className="flex items-center gap-2">
                 <Globe className="w-4 h-4 text-[#FF6600] shrink-0" />
@@ -96,7 +120,7 @@ export const Footer: React.FC<FooterProps> = ({ onGoToAdmin, onGoHome }) => {
           </div>
 
           {/* Col 4: FedEx Global Security & Compliance */}
-          <div>
+          <div className="sm:col-span-2 md:col-span-1">
             <h4 className="text-xs font-bold uppercase tracking-wider text-white mb-4">
               Security & Compliance
             </h4>
@@ -111,8 +135,8 @@ export const Footer: React.FC<FooterProps> = ({ onGoToAdmin, onGoHome }) => {
         </div>
 
         {/* Bottom Bar */}
-        <div className="pt-8 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-neutral-500">
-          <div className="flex items-center gap-2">
+        <div className="pt-8 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-neutral-500 text-center sm:text-left">
+          <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2">
             <span className="font-bold text-neutral-300">
               <span className="text-[#a855f7]">Fed</span>
               <span className="text-[#FF6600]">Ex</span> Logistics
@@ -120,19 +144,19 @@ export const Footer: React.FC<FooterProps> = ({ onGoToAdmin, onGoHome }) => {
             <span>© {new Date().getFullYear()} FedEx Corporation. All rights reserved.</span>
           </div>
 
-          <div className="flex items-center gap-4">
+          <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-4">
             <button onClick={onGoHome} className="hover:text-white transition-colors cursor-pointer font-medium">
               Package Tracking
             </button>
-            <span>•</span>
+            <span className="hidden sm:inline">•</span>
             <span className="text-purple-300 font-semibold">Global Tracking Network Active</span>
             <button
               onClick={handleAdminClick}
-              className="p-1.5 rounded-lg text-neutral-700 hover:text-neutral-400 transition-colors cursor-pointer"
+              className="p-2 rounded-lg text-neutral-700 hover:text-neutral-400 transition-colors cursor-pointer"
               title="Staff Portal"
               aria-label="Staff Portal"
             >
-              <Shield className="w-3.5 h-3.5" />
+              <Shield className="w-4 h-4" />
             </button>
           </div>
         </div>

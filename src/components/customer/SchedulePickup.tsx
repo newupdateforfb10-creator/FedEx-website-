@@ -66,7 +66,7 @@ export const SchedulePickup: React.FC = () => {
   };
 
   return (
-    <div className="bg-[#0a0a0c] rounded-3xl p-6 sm:p-8 border border-purple-900/30 shadow-2xl space-y-6 relative overflow-hidden">
+    <div className="bg-[#0a0a0c] rounded-3xl p-4 sm:p-8 border border-purple-900/30 shadow-2xl space-y-6 relative overflow-hidden">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-white/10">
         <div>
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#FF6600]/10 text-[#FF6600] border border-[#FF6600]/20 text-xs font-bold uppercase tracking-wider mb-2">
@@ -81,8 +81,8 @@ export const SchedulePickup: React.FC = () => {
           </p>
         </div>
 
-        <div className="flex items-center gap-2 bg-[#4D148C]/30 border border-purple-500/30 px-3.5 py-2 rounded-2xl text-xs font-bold text-purple-200 shrink-0">
-          <Headphones className="w-4 h-4 text-[#FF6600]" />
+        <div className="inline-flex items-center gap-2 bg-[#4D148C]/30 border border-purple-500/30 px-3.5 py-2 rounded-2xl text-xs font-bold text-purple-200 self-start sm:self-auto shrink-0">
+          <Headphones className="w-4 h-4 text-[#FF6600] shrink-0" />
           <span>Dispatch Support 24/7</span>
         </div>
       </div>
@@ -131,7 +131,7 @@ export const SchedulePickup: React.FC = () => {
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-2">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className="block text-xs font-bold text-white mb-1">City *</label>
               <input
@@ -171,7 +171,7 @@ export const SchedulePickup: React.FC = () => {
             </div>
           </div>
 
-          <div className="grid grid-cols-3 gap-2">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
               <label className="block text-xs font-bold text-white mb-1">Packages</label>
               <input
@@ -251,7 +251,7 @@ export const SchedulePickup: React.FC = () => {
           <button
             type="submit"
             disabled={submitting}
-            className="px-8 py-3 rounded-xl bg-[#FF6600] hover:bg-[#e05500] disabled:opacity-50 text-white font-bold text-xs uppercase tracking-wider flex items-center gap-2 transition-all shadow-lg shadow-[#FF6600]/25 cursor-pointer"
+            className="w-full sm:w-auto justify-center px-8 py-3 min-h-[44px] rounded-xl bg-[#FF6600] hover:bg-[#e05500] disabled:opacity-50 text-white font-bold text-xs uppercase tracking-wider flex items-center gap-2 transition-all shadow-lg shadow-[#FF6600]/25 cursor-pointer"
           >
             {submitting ? (
               <>

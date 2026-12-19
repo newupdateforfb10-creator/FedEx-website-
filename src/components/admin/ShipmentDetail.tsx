@@ -227,11 +227,11 @@ export const ShipmentDetail: React.FC<ShipmentDetailProps> = ({
   return (
     <div className="space-y-6 pb-12">
       {/* Top Header Card */}
-      <div className="bg-[#0a0a0c] text-white p-6 sm:p-8 rounded-3xl border border-purple-900/30 shadow-xl">
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-6 border-b border-white/10">
+      <div className="bg-[#0a0a0c] text-white p-4 sm:p-8 rounded-3xl border border-purple-900/30 shadow-xl">
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 pb-5 border-b border-white/10">
           <button
             onClick={onBack}
-            className="inline-flex items-center gap-2 text-xs font-bold text-neutral-400 hover:text-white transition-colors cursor-pointer"
+            className="inline-flex items-center gap-2 text-xs font-bold text-neutral-400 hover:text-white transition-colors cursor-pointer min-h-[36px]"
           >
             <ArrowLeft className="w-4 h-4" />
             <span>Back to Shipments</span>
@@ -239,17 +239,17 @@ export const ShipmentDetail: React.FC<ShipmentDetailProps> = ({
 
           <button
             onClick={() => setShowDeleteModal(true)}
-            className="px-3.5 py-2 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 border border-rose-500/30 text-xs font-bold transition-colors flex items-center gap-1.5 cursor-pointer"
+            className="px-3.5 py-2 min-h-[40px] rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 border border-rose-500/30 text-xs font-bold transition-colors flex items-center gap-1.5 cursor-pointer"
           >
             <Trash2 className="w-4 h-4 text-rose-400" />
             <span>Delete Shipment</span>
           </button>
         </div>
 
-        <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
-          <div>
+        <div className="mt-5 flex flex-wrap items-center justify-between gap-4">
+          <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-3">
-              <h1 className="text-2xl sm:text-3xl font-black font-mono tracking-tight text-white">
+              <h1 className="text-xl sm:text-3xl font-black font-mono tracking-tight text-white break-all sm:break-normal">
                 {shipment.trackingNumber}
               </h1>
               <StatusBadge status={shipment.currentStatus} size="lg" />
@@ -278,7 +278,7 @@ export const ShipmentDetail: React.FC<ShipmentDetailProps> = ({
         </div>
 
         {/* Tab Navigation */}
-        <div className="mt-8 flex items-center gap-2 border-t border-white/10 pt-4">
+        <div className="mt-6 flex flex-wrap items-center gap-2 border-t border-white/10 pt-4">
           <button
             onClick={() => setActiveTab('live_update')}
             className={`px-4 py-2.5 rounded-xl font-bold text-xs transition-all flex items-center gap-2 cursor-pointer ${
@@ -492,7 +492,7 @@ export const ShipmentDetail: React.FC<ShipmentDetailProps> = ({
               <button
                 type="submit"
                 disabled={savingUpdate || uploadingImage}
-                className="px-8 py-3.5 rounded-xl bg-[#FF6600] hover:bg-[#e55c00] text-white font-bold text-sm shadow-lg shadow-[#FF6600]/20 flex items-center gap-2 transition-all cursor-pointer disabled:opacity-50"
+                className="w-full sm:w-auto justify-center px-8 py-3.5 min-h-[46px] rounded-xl bg-[#FF6600] hover:bg-[#e55c00] text-white font-bold text-sm shadow-lg shadow-[#FF6600]/20 flex items-center gap-2 transition-all cursor-pointer disabled:opacity-50"
               >
                 {savingUpdate ? (
                   <>

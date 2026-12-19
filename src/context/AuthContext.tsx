@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useEffect, useState, useCallback } from 'react';
-import { AdminAccount, AdminUser, CustomerProfile, AppConfig } from '../types';
+import { AdminAccount, AdminUser, CustomerProfile, AppConfig, SupportContact } from '../types';
 import { apiRequest } from '../services/api';
 
 interface AdminAuthStatusResponse {
@@ -37,12 +37,19 @@ interface AuthContextType {
   ) => Promise<{ success: boolean; error?: string }>;
   loginCustomer: (email: string, password: string) => Promise<{ success: boolean; error?: string }>;
   logoutUser: () => Promise<void>;
+  updateAppSupportContact: (next: SupportContact) => void;
 }
+
+const DEFAULT_SUPPORT_CONTACT: SupportContact = {
+  phone: '1-800-GO-FEDEX',
+  email: 'support@fedex-logistics.com',
+};
 
 const DEFAULT_CONFIG: AppConfig = {
   adminPath: '/FedEx-Admin',
   storageMode: 'memory',
   cloudinaryEnabled: false,
+  supportContact: DEFAULT_SUPPORT_CONTACT,
 };
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -99,7 +106,15 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         if (!mounted) return;
 
         if (configRes.status === 'fulfilled' && configRes.value) {
-          setAppConfig(configRes.value);
+          const incoming = configRes.value;
+          setAppConfig({
+            ...DEFAULT_CONFIG,
+            ...incoming,
+            supportContact: {
+              ...DEFAULT_SUPPORT_CONTACT,
+              ...(incoming.supportContact || {}),
+            },
+          });
         }
 
         if (custRes.status === 'fulfilled') {
@@ -264,6 +279,16 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setCustomerProfile(null);
   };
 
+  const updateAppSupportContact = useCallback((next: SupportContact) => {
+    setAppConfig((prev) => ({
+      ...prev,
+      supportContact: {
+        ...DEFAULT_SUPPORT_CONTACT,
+        ...next,
+      },
+    }));
+  }, []);
+
   return (
     <AuthContext.Provider
       value={{
@@ -286,6 +311,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         signUpCustomer,
         loginCustomer,
         logoutUser,
+        updateAppSupportContact,
       }}
     >
       {children}

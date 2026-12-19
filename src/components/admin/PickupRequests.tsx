@@ -103,7 +103,7 @@ export const PickupRequests: React.FC = () => {
 
         <button
           onClick={loadData}
-          className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-300 text-sm font-medium transition-colors"
+          className="inline-flex items-center justify-center gap-2 px-3.5 py-2.5 min-h-[42px] w-full sm:w-auto rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-300 text-sm font-medium transition-colors cursor-pointer shrink-0"
         >
           <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
           Refresh
@@ -133,28 +133,28 @@ export const PickupRequests: React.FC = () => {
       )}
 
       {/* Tabs */}
-      <div className="flex gap-2 border-b border-zinc-800 pb-3">
+      <div className="flex flex-wrap gap-2 border-b border-zinc-800 pb-3">
         <button
           onClick={() => setTab('pickups')}
-          className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold transition-colors ${
+          className={`inline-flex items-center justify-center gap-2 px-4 py-2 min-h-[42px] flex-1 sm:flex-none whitespace-nowrap rounded-xl text-xs sm:text-sm font-semibold transition-colors cursor-pointer ${
             tab === 'pickups'
               ? 'bg-[#4D148C] text-white'
               : 'bg-zinc-900 text-zinc-400 hover:text-white border border-zinc-800'
           }`}
         >
-          <Truck className="w-4 h-4" />
-          Pickup Requests ({pickups.length})
+          <Truck className="w-4 h-4 shrink-0" />
+          <span>Pickup Requests ({pickups.length})</span>
         </button>
         <button
           onClick={() => setTab('delivery')}
-          className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold transition-colors ${
+          className={`inline-flex items-center justify-center gap-2 px-4 py-2 min-h-[42px] flex-1 sm:flex-none whitespace-nowrap rounded-xl text-xs sm:text-sm font-semibold transition-colors cursor-pointer ${
             tab === 'delivery'
               ? 'bg-[#4D148C] text-white'
               : 'bg-zinc-900 text-zinc-400 hover:text-white border border-zinc-800'
           }`}
         >
-          <MapPin className="w-4 h-4" />
-          Delivery Instructions ({preferences.length})
+          <MapPin className="w-4 h-4 shrink-0" />
+          <span>Delivery Instructions ({preferences.length})</span>
         </button>
       </div>
 
@@ -172,10 +172,10 @@ export const PickupRequests: React.FC = () => {
             {pickups.map((p) => (
               <div
                 key={p.id}
-                className="bg-zinc-900/80 border border-zinc-800 rounded-2xl p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4"
+                className="bg-zinc-900/80 border border-zinc-800 rounded-2xl p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4"
               >
-                <div className="space-y-1.5">
-                  <div className="flex flex-wrap items-center gap-2.5">
+                <div className="space-y-1.5 min-w-0">
+                  <div className="flex flex-wrap items-center gap-2">
                     <span className="font-mono text-sm font-bold text-white">{p.ticketId}</span>
                     <span className={`text-xs font-semibold px-2.5 py-0.5 rounded-md border ${statusBadge(p.status)}`}>
                       {p.status}
@@ -184,39 +184,39 @@ export const PickupRequests: React.FC = () => {
                       {new Date(p.createdAt).toLocaleString()}
                     </span>
                   </div>
-                  <div className="text-sm text-white font-medium">
+                  <div className="text-sm text-white font-medium break-words">
                     {p.contactName}
                     {p.company ? <span className="text-zinc-400"> · {p.company}</span> : null}
                   </div>
-                  <div className="text-xs text-zinc-400">
+                  <div className="text-xs text-zinc-400 break-words">
                     {p.email} {p.phone ? `· ${p.phone}` : ''}
                   </div>
-                  <div className="flex flex-wrap items-center gap-4 text-xs text-zinc-300 pt-1">
-                    <span className="inline-flex items-center gap-1.5">
-                      <MapPin className="w-3.5 h-3.5 text-[#FF6600]" />
-                      {p.streetAddress}, {p.city}, {p.country}
+                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-zinc-300 pt-1">
+                    <span className="inline-flex items-start gap-1.5 break-words">
+                      <MapPin className="w-3.5 h-3.5 text-[#FF6600] shrink-0 mt-0.5" />
+                      <span>{p.streetAddress}, {p.city}, {p.country}</span>
                     </span>
                     <span className="inline-flex items-center gap-1.5">
-                      <CalendarClock className="w-3.5 h-3.5 text-[#9e77ed]" />
+                      <CalendarClock className="w-3.5 h-3.5 text-[#9e77ed] shrink-0" />
                       {p.pickupDate} ({p.timeWindow})
                     </span>
                     <span className="inline-flex items-center gap-1.5">
-                      <Package className="w-3.5 h-3.5 text-zinc-400" />
+                      <Package className="w-3.5 h-3.5 text-zinc-400 shrink-0" />
                       {p.packagesCount} pkg · {p.totalWeightKg} kg
                     </span>
                   </div>
                   {p.instructions && (
-                    <p className="text-xs text-zinc-400 bg-zinc-950/60 border border-zinc-800 rounded-lg px-3 py-2 mt-2">
+                    <p className="text-xs text-zinc-400 bg-zinc-950/60 border border-zinc-800 rounded-lg px-3 py-2 mt-2 break-words">
                       {p.instructions}
                     </p>
                   )}
                 </div>
 
-                <div className="flex items-center gap-2 shrink-0">
+                <div className="flex items-center gap-2 w-full lg:w-auto shrink-0">
                   <select
                     value={p.status}
                     onChange={(e) => handlePickupStatus(p.id, e.target.value as PickupRequest['status'])}
-                    className="px-3.5 py-2 rounded-xl bg-zinc-950 border border-zinc-800 text-xs font-semibold text-white focus:outline-none focus:border-[#FF6600]"
+                    className="w-full lg:w-auto min-h-[42px] px-3.5 py-2 rounded-xl bg-zinc-950 border border-zinc-800 text-xs font-semibold text-white focus:outline-none focus:border-[#FF6600]"
                   >
                     <option value="Pending">Pending</option>
                     <option value="Confirmed">Confirmed</option>
@@ -237,37 +237,37 @@ export const PickupRequests: React.FC = () => {
           {preferences.map((pref) => (
             <div
               key={pref.id}
-              className="bg-zinc-900/80 border border-zinc-800 rounded-2xl p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4"
+              className="bg-zinc-900/80 border border-zinc-800 rounded-2xl p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4"
             >
-              <div className="space-y-1.5">
-                <div className="flex flex-wrap items-center gap-2.5">
+              <div className="space-y-1.5 min-w-0">
+                <div className="flex flex-wrap items-center gap-2">
                   <span className="font-mono text-sm font-bold text-white">{pref.referenceId}</span>
-                  <span className="font-mono text-xs px-2 py-0.5 rounded bg-zinc-800 text-zinc-200 border border-zinc-700">
+                  <span className="font-mono text-xs px-2 py-0.5 rounded bg-zinc-800 text-zinc-200 border border-zinc-700 break-all">
                     {pref.trackingNumber}
                   </span>
                   <span className={`text-xs font-semibold px-2.5 py-0.5 rounded-md border ${statusBadge(pref.status)}`}>
                     {pref.status}
                   </span>
                 </div>
-                <div className="text-sm text-white font-medium">{pref.actionType}</div>
+                <div className="text-sm text-white font-medium break-words">{pref.actionType}</div>
                 {pref.deliveryTimeWindow && (
                   <div className="text-xs text-zinc-400">Preferred Window: {pref.deliveryTimeWindow}</div>
                 )}
                 {pref.note && (
-                  <p className="text-xs text-zinc-400 bg-zinc-950/60 border border-zinc-800 rounded-lg px-3 py-2 mt-1">
+                  <p className="text-xs text-zinc-400 bg-zinc-950/60 border border-zinc-800 rounded-lg px-3 py-2 mt-1 break-words">
                     {pref.note}
                   </p>
                 )}
                 <div className="text-xs text-zinc-500">{new Date(pref.createdAt).toLocaleString()}</div>
               </div>
 
-              <div className="flex items-center gap-2 shrink-0">
+              <div className="flex items-center gap-2 w-full lg:w-auto shrink-0">
                 <select
                   value={pref.status}
                   onChange={(e) =>
                     handlePrefStatus(pref.id, e.target.value as DeliveryPreference['status'])
                   }
-                  className="px-3.5 py-2 rounded-xl bg-zinc-950 border border-zinc-800 text-xs font-semibold text-white focus:outline-none focus:border-[#FF6600]"
+                  className="w-full lg:w-auto min-h-[42px] px-3.5 py-2 rounded-xl bg-zinc-950 border border-zinc-800 text-xs font-semibold text-white focus:outline-none focus:border-[#FF6600]"
                 >
                   <option value="Pending">Pending</option>
                   <option value="Applied">Applied</option>

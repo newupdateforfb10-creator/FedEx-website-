@@ -152,16 +152,16 @@ export const CreateShipment: React.FC<CreateShipmentProps> = ({
   return (
     <div className="space-y-6 max-w-4xl mx-auto pb-12">
       {/* Header */}
-      <div className="flex items-center justify-between bg-[#0a0a0a] p-6 rounded-2xl border border-white/10 shadow-sm">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-[#0a0a0a] p-4 sm:p-6 rounded-2xl border border-white/10 shadow-sm">
         <button
           onClick={onCancel}
-          className="inline-flex items-center gap-2 text-xs font-bold text-neutral-400 hover:text-white transition-colors cursor-pointer"
+          className="inline-flex items-center gap-2 text-xs font-bold text-neutral-400 hover:text-white transition-colors cursor-pointer self-start min-h-[36px]"
         >
           <ArrowLeft className="w-4 h-4" />
           <span>Back to Shipments</span>
         </button>
 
-        <h2 className="text-xl font-black text-white">Create New Shipment Manifest</h2>
+        <h2 className="text-lg sm:text-xl font-black text-white">Create New Shipment Manifest</h2>
       </div>
 
       {errorMsg && (
@@ -184,19 +184,19 @@ export const CreateShipment: React.FC<CreateShipmentProps> = ({
               <label className="block text-xs font-bold text-neutral-300 mb-1">
                 Tracking Number *
               </label>
-              <div className="flex gap-2">
+              <div className="flex flex-col sm:flex-row gap-2">
                 <input
                   type="text"
                   value={trackingNumber}
                   onChange={(e) => setTrackingNumber(e.target.value.toUpperCase())}
                   placeholder="e.g. FDX-9921-US"
-                  className="flex-1 bg-[#050505] border border-white/10 text-white placeholder-neutral-500 rounded-xl px-3.5 py-2.5 text-sm font-mono font-bold focus:outline-none focus:border-[#FF6600] uppercase"
+                  className="flex-1 min-w-0 bg-[#050505] border border-white/10 text-white placeholder-neutral-500 rounded-xl px-3.5 py-2.5 text-sm font-mono font-bold focus:outline-none focus:border-[#FF6600] uppercase"
                   required
                 />
                 <button
                   type="button"
                   onClick={generateAutoTrackingNumber}
-                  className="px-3 py-2.5 bg-[#4D148C] hover:bg-[#5f1ca8] text-white font-bold text-xs rounded-xl shrink-0 transition-colors cursor-pointer"
+                  className="px-4 py-2.5 min-h-[42px] bg-[#4D148C] hover:bg-[#5f1ca8] text-white font-bold text-xs rounded-xl shrink-0 transition-colors cursor-pointer"
                 >
                   Auto Generate
                 </button>
@@ -428,7 +428,7 @@ export const CreateShipment: React.FC<CreateShipmentProps> = ({
 
             <div>
               <label className="block text-xs font-medium text-neutral-400 mb-1">Weight / Dimensions</label>
-              <div className="grid grid-cols-2 gap-2">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 <input
                   type="text"
                   value={weight}
@@ -533,12 +533,12 @@ export const CreateShipment: React.FC<CreateShipmentProps> = ({
         </div>
 
         {/* Form Actions */}
-        <div className="flex items-center justify-end gap-3 pt-4">
+        <div className="flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-3 pt-4">
           <button
             type="button"
             onClick={onCancel}
             disabled={submitting}
-            className="px-6 py-3 rounded-xl bg-neutral-900 hover:bg-neutral-800 text-neutral-300 border border-white/10 font-bold text-xs transition-colors cursor-pointer"
+            className="px-6 py-3 min-h-[44px] rounded-xl bg-neutral-900 hover:bg-neutral-800 text-neutral-300 border border-white/10 font-bold text-xs transition-colors cursor-pointer"
           >
             Cancel
           </button>
@@ -546,7 +546,7 @@ export const CreateShipment: React.FC<CreateShipmentProps> = ({
           <button
             type="submit"
             disabled={submitting || uploadingImage}
-            className="px-8 py-3 rounded-xl bg-[#FF6600] hover:bg-[#e55c00] text-white font-bold text-sm shadow-lg shadow-[#FF6600]/25 flex items-center gap-2 transition-all cursor-pointer disabled:opacity-50"
+            className="px-8 py-3 min-h-[44px] rounded-xl bg-[#FF6600] hover:bg-[#e55c00] text-white font-bold text-sm shadow-lg shadow-[#FF6600]/25 flex items-center justify-center gap-2 transition-all cursor-pointer disabled:opacity-50"
           >
             {submitting ? (
               <>

@@ -126,20 +126,20 @@ export const AdminLogin: React.FC<AdminLoginProps> = ({
   };
 
   return (
-    <div className="min-h-screen bg-[#050505] text-neutral-200 flex items-center justify-center p-4 relative overflow-hidden">
+    <div className="min-h-[100dvh] bg-[#050505] text-neutral-200 flex items-center justify-center px-4 py-8 sm:py-12 pt-[calc(2rem+env(safe-area-inset-top))] pb-[calc(2rem+env(safe-area-inset-bottom))] relative overflow-hidden">
       {/* Subtle FedEx purple radial glow */}
       <div className="absolute inset-0 opacity-20 bg-[radial-gradient(#4D148C_1px,transparent_1px)] [background-size:24px_24px] pointer-events-none" />
 
       <div className="max-w-md w-full relative z-10">
         <button
           onClick={onBackToCustomer}
-          className="inline-flex items-center gap-2 text-xs font-semibold text-neutral-400 hover:text-white mb-6 transition-colors cursor-pointer"
+          className="inline-flex items-center gap-2 text-xs font-semibold text-neutral-400 hover:text-white mb-5 transition-colors cursor-pointer min-h-[36px]"
         >
           <ArrowLeft className="w-4 h-4" />
           <span>Back to Tracking Portal</span>
         </button>
 
-        <div className="bg-[#0a0a0c] border border-white/10 rounded-3xl p-8 shadow-2xl">
+        <div className="bg-[#0a0a0c] border border-white/10 rounded-3xl p-5 sm:p-8 shadow-2xl">
           <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#4D148C] to-[#2e0b54] border border-purple-500/30 flex items-center justify-center text-white mx-auto mb-5 shadow-xl shadow-[#4D148C]/30">
             {!isPanelMode && needsAdminSetup ? (
               <Crown className="w-7 h-7 text-[#FF6600]" />

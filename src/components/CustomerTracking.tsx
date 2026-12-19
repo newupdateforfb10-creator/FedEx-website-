@@ -96,7 +96,7 @@ export const CustomerTracking: React.FC<CustomerTrackingProps> = ({
       {/* Search Hero Header Section */}
       <section
         id="track"
-        className="relative overflow-hidden bg-[#07050c] text-white pt-16 sm:pt-20 pb-20 px-4 sm:px-6 lg:px-8 border-b border-white/10"
+        className="relative overflow-hidden bg-[#07050c] text-white pt-10 sm:pt-16 md:pt-20 pb-14 sm:pb-20 px-4 sm:px-6 lg:px-8 border-b border-white/10"
       >
         {/* Realistic Air Cargo Freighter Background */}
         <img
@@ -110,15 +110,15 @@ export const CustomerTracking: React.FC<CustomerTrackingProps> = ({
         <div className="absolute inset-0 bg-gradient-to-r from-[#0a0612]/70 via-transparent to-[#0a0612]/70 pointer-events-none" />
 
         <div className="max-w-5xl mx-auto text-center relative z-10">
-          <p className="text-xs font-bold uppercase tracking-[0.22em] text-[#FF6600] mb-4">
+          <p className="text-[11px] sm:text-xs font-bold uppercase tracking-[0.18em] sm:tracking-[0.22em] text-[#FF6600] mb-3 sm:mb-4">
             FedEx Logistics · Global Express Network
           </p>
 
-          <h1 className="text-3xl sm:text-5xl md:text-6xl font-black tracking-tight mb-4 text-white leading-[1.08]">
+          <h1 className="text-3xl sm:text-5xl md:text-6xl font-black tracking-tight mb-3 sm:mb-4 text-white leading-[1.08] [text-wrap:balance]">
             Track Your <span className="text-[#a855f7]">Fed</span>
             <span className="text-[#FF6600]">Ex</span> Package
           </h1>
-          <p className="text-neutral-200 text-sm sm:text-base max-w-2xl mx-auto mb-9 font-normal leading-relaxed">
+          <p className="text-neutral-200 text-sm sm:text-base max-w-2xl mx-auto mb-7 sm:mb-9 font-normal leading-relaxed">
             Enter your tracking ID below for real-time scan locations, customs clearance progress, and scheduled delivery details across air, ocean, and ground routes.
           </p>
 
@@ -218,7 +218,7 @@ export const CustomerTracking: React.FC<CustomerTrackingProps> = ({
                   </span>
                 </div>
                 <div className="flex flex-wrap items-center gap-3">
-                  <h2 className="text-2xl sm:text-3xl font-black font-mono tracking-tight text-white">
+                  <h2 className="text-xl sm:text-3xl font-black font-mono tracking-tight text-white break-all sm:break-normal">
                     {shipment.trackingNumber}
                   </h2>
                   <StatusBadge status={shipment.currentStatus} size="lg" />
@@ -227,7 +227,7 @@ export const CustomerTracking: React.FC<CustomerTrackingProps> = ({
 
               <button
                 onClick={() => window.print()}
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#4D148C]/30 hover:bg-[#4D148C]/60 text-purple-200 border border-purple-500/30 text-xs font-bold transition-all cursor-pointer"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] rounded-xl bg-[#4D148C]/30 hover:bg-[#4D148C]/60 text-purple-200 border border-purple-500/30 text-xs font-bold transition-all cursor-pointer"
               >
                 <Printer className="w-4 h-4 text-[#FF6600]" />
                 <span>Print Airbill Summary</span>
@@ -244,7 +244,7 @@ export const CustomerTracking: React.FC<CustomerTrackingProps> = ({
               </div>
             )}
 
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
               <div className="bg-[#0a0a0c] p-5 rounded-2xl border border-white/10 shadow-sm">
                 <div className="flex items-center gap-2 text-neutral-400 text-xs font-bold uppercase mb-1">
                   <MapPin className="w-4 h-4 text-[#FF6600]" />

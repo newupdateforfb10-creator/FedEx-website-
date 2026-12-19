@@ -206,7 +206,7 @@ export const OperationsGallery: React.FC = () => {
   return (
     <section
       id="gallery"
-      className="scroll-mt-24 bg-[#0a0a0c] rounded-3xl p-6 sm:p-8 lg:p-10 border border-white/10 shadow-2xl space-y-8"
+      className="scroll-mt-20 bg-[#0a0a0c] rounded-3xl p-4 sm:p-8 lg:p-10 border border-white/10 shadow-2xl space-y-6 sm:space-y-8"
     >
       {/* Section Header */}
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 border-b border-white/10 pb-6">
@@ -316,14 +316,14 @@ export const OperationsGallery: React.FC = () => {
       {/* Fullscreen Lightbox Modal */}
       {activeItem && activeIndex !== null && (
         <div
-          className="fixed inset-0 z-50 bg-black/90 backdrop-blur-md flex items-center justify-center p-4 sm:p-6"
+          className="fixed inset-0 z-50 bg-black/90 backdrop-blur-md flex items-center justify-center p-3 sm:p-6"
           role="dialog"
           aria-modal="true"
           aria-label={activeItem.title}
           onClick={() => setActiveIndex(null)}
         >
           <div
-            className="relative w-full max-w-4xl bg-[#0c0c10] border border-white/15 rounded-3xl overflow-hidden shadow-2xl"
+            className="relative w-full max-w-4xl max-h-[92dvh] overflow-y-auto bg-[#0c0c10] border border-white/15 rounded-3xl shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Media viewport */}

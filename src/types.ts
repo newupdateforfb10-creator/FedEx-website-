@@ -156,10 +156,17 @@ export interface DeliveryPreference {
   createdAt: string;
 }
 
+export interface SupportContact {
+  phone: string;
+  email: string;
+  updatedAt?: string;
+}
+
 export interface AppConfig {
   adminPath: string;
   storageMode: 'upstash' | 'memory';
   cloudinaryEnabled: boolean;
+  supportContact: SupportContact;
 }
 
 export interface IntegrationStatus {
