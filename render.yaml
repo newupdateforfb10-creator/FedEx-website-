@@ -12,9 +12,12 @@ services:
         value: production
       - key: SESSION_SECRET
         generateValue: true
-      # Super Admin portal path only — generate unlimited admin panel links & passcodes inside the app
+      # Super Admin portal URL path (change to any private path you want)
       - key: ADMIN_PATH
         value: /FedEx-Admin
+      # Secret passcode you enter after opening ADMIN_PATH to access the Super Admin panel
+      - key: ADMIN_PASSCODE
+        sync: false
       - key: UPSTASH_REDIS_REST_URL
         sync: false
       - key: UPSTASH_REDIS_REST_TOKEN

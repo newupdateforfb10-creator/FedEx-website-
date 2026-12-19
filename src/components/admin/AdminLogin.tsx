@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   ShieldCheck,
   Lock,
@@ -37,7 +37,9 @@ export const AdminLogin: React.FC<AdminLoginProps> = ({
   } = useAuth();
 
   const isPanelMode = Boolean(panelSlug);
-  const [mode, setMode] = useState<'credentials' | 'passcode'>('credentials');
+  const [mode, setMode] = useState<'credentials' | 'passcode'>(() =>
+    passcodeModeEnabled ? 'passcode' : 'credentials'
+  );
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -45,6 +47,12 @@ export const AdminLogin: React.FC<AdminLoginProps> = ({
   const [passcode, setPasscode] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+
+  useEffect(() => {
+    if (!isPanelMode && passcodeModeEnabled) {
+      setMode('passcode');
+    }
+  }, [isPanelMode, passcodeModeEnabled]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -189,30 +197,30 @@ export const AdminLogin: React.FC<AdminLoginProps> = ({
               <button
                 type="button"
                 onClick={() => {
+                  setMode('passcode');
+                  setError(null);
+                }}
+                className={`py-2 min-h-[38px] rounded-lg text-xs font-bold transition-colors cursor-pointer ${
+                  mode === 'passcode'
+                    ? 'bg-[#4D148C] text-white'
+                    : 'text-neutral-400 hover:text-white'
+                }`}
+              >
+                Passcode
+              </button>
+              <button
+                type="button"
+                onClick={() => {
                   setMode('credentials');
                   setError(null);
                 }}
-                className={`py-2 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
+                className={`py-2 min-h-[38px] rounded-lg text-xs font-bold transition-colors cursor-pointer ${
                   mode === 'credentials'
                     ? 'bg-[#4D148C] text-white'
                     : 'text-neutral-400 hover:text-white'
                 }`}
               >
                 Staff Account
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setMode('passcode');
-                  setError(null);
-                }}
-                className={`py-2 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
-                  mode === 'passcode'
-                    ? 'bg-[#4D148C] text-white'
-                    : 'text-neutral-400 hover:text-white'
-                }`}
-              >
-                Access Code
               </button>
             </div>
           )}
@@ -316,7 +324,7 @@ export const AdminLogin: React.FC<AdminLoginProps> = ({
             ) : mode === 'passcode' ? (
               <div>
                 <label className="block text-xs font-bold uppercase tracking-wider text-neutral-300 mb-1.5">
-                  Security Access Code
+                  Super Admin Passcode
                 </label>
                 <div className="relative">
                   <KeyRound className="w-4 h-4 text-neutral-500 absolute left-3.5 top-3.5" />
@@ -325,7 +333,7 @@ export const AdminLogin: React.FC<AdminLoginProps> = ({
                     autoComplete="off"
                     value={passcode}
                     onChange={(e) => setPasscode(e.target.value)}
-                    placeholder="Enter access code"
+                    placeholder="Enter Super Admin passcode"
                     className="w-full bg-[#050505] text-white placeholder-neutral-600 rounded-xl pl-10 pr-4 py-3 text-sm border border-purple-500/30 focus:border-[#FF6600] focus:ring-1 focus:ring-[#FF6600] focus:outline-none font-mono"
                     required
                   />

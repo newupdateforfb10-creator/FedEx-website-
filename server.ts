@@ -714,22 +714,23 @@ async function startServer() {
         return;
       }
 
-      // Mode 2: Optional env ADMIN_PASSCODE (never hardcoded)
+      // Mode 2: Environment ADMIN_PASSCODE login for Super Admin (never hardcoded)
       if (rawPasscode) {
         const envPasscode = process.env.ADMIN_PASSCODE?.trim();
         if (!envPasscode) {
-          res.status(401).json({ error: 'Passcode login is not enabled. Use your email and password.' });
+          res.status(401).json({ error: 'Passcode login is not enabled. Set ADMIN_PASSCODE in your environment variables or use email and password.' });
           return;
         }
         if (!safeCompareString(rawPasscode, envPasscode)) {
-          res.status(401).json({ error: 'Invalid access credentials.' });
+          res.status(401).json({ error: 'Invalid Super Admin passcode.' });
           return;
         }
         const admin = {
           id: 'env-super-admin',
-          name: 'Super Admin',
+          name: process.env.SUPER_ADMIN_NAME?.trim() || 'Super Admin',
           email: process.env.SUPER_ADMIN_EMAIL?.trim() || 'superadmin@local',
           role: 'super_admin' as AdminRole,
+          accessScope: 'all' as AdminAccessScope,
           status: 'Active' as const,
           createdAt: new Date().toISOString(),
         };
@@ -737,6 +738,7 @@ async function startServer() {
           type: 'admin',
           sub: admin.id,
           role: 'super_admin',
+          accessScope: 'all',
           email: admin.email,
           name: admin.name,
         });
